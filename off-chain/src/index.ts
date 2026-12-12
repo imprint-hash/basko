@@ -10,3 +10,4 @@
 export * from "./contract.js";
 export * from "./settings.js";
 export * from "./basko.js";
+export * from "./lab.js";

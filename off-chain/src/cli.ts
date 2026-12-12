@@ -35,6 +35,7 @@ import {
   waitForTx,
   waitUntil,
 } from "./node.js";
+import { ATTACKS, type AttackName, runAttack } from "./lab.js";
 import { launchSettings } from "./settings.js";
 
 // Basko command line. Every command builds a real transaction, runs the
@@ -327,6 +328,17 @@ async function main(): Promise<void> {
       const { basko, provider, wallet } = await connect();
       if (!args[0]) throw new Error("missing <poolId>");
       await send(`Basket stake delegated to ${args[0]}.`, await basko!.delegate(args[0]), provider, await wallet.getChangeAddress());
+      return;
+    }
+    case "attack": {
+      const { basko, provider, wallet } = await connect();
+      const names = (args[0] && args[0] !== "all" ? [args[0]] : Object.keys(ATTACKS)) as AttackName[];
+      const now = await chainTimeOf(provider);
+      for (const name of names) {
+        const r = await runAttack(basko!, wallet, name, now);
+        console.log(`${r.blocked ? "BLOCKED" : "ALLOWED!"}  ${ATTACKS[name]}`);
+        console.log(`         ${r.reason}`);
+      }
       return;
     }
     case "pause-joins":

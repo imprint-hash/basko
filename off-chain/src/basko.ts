@@ -140,7 +140,7 @@ export const paramsData = (p: BasketParams): Data =>
     ]),
   ]);
 
-const Redeemer = {
+export const Redeemer = {
   join: () => mConStr0([0]),
   leave: () => mConStr1([0]),
   open: (a: Auction) => mConStr2([0, auctionData(a)]),
@@ -288,7 +288,7 @@ export function navLovelace(h: Holdings, marks: Mark[]): bigint {
   return total;
 }
 
-function toValue(h: Holdings, extra: Record<string, bigint> = {}): Record<string, bigint> {
+export function toValue(h: Holdings, extra: Record<string, bigint> = {}): Record<string, bigint> {
   const v: Record<string, bigint> = { ...extra };
   for (const [u, q] of h) if (q > 0n) v[u] = (v[u] ?? 0n) + q;
   return v;
@@ -318,7 +318,7 @@ export class BaskoContract {
   readonly address: string;
   readonly rewardAddress: string;
   readonly script: { code: string; version: typeof LANGUAGE_VERSION };
-  private readonly builder: TxBuilder;
+  readonly builder: TxBuilder;
 
   constructor(private readonly input: BaskoInput) {
     const code = BaskoContract.scriptFor(input.seed, input.settings);
@@ -360,13 +360,13 @@ export class BaskoContract {
     };
   }
 
-  private async mustState(): Promise<BasketState> {
+  async mustState(): Promise<BasketState> {
     const s = await this.state();
     if (!s) throw new Error(`No basket found at ${this.address}`);
     return s;
   }
 
-  private async settingsUtxo(): Promise<UTxO> {
+  async settingsUtxo(): Promise<UTxO> {
     const u = await findSettingsUtxo(this.input.provider, this.input.settings);
     if (!u) throw new Error(`Settings UTxO not found at ${this.input.settings.address}`);
     return u;
@@ -379,7 +379,7 @@ export class BaskoContract {
     return decodeParams(j.fields![0]!);
   }
 
-  private basketOut(value: Record<string, bigint>, datum: BasketDatum) {
+  basketOut(value: Record<string, bigint>, datum: BasketDatum) {
     return output({
       address: this.address,
       value: { ...value, [this.stateUnit]: 1n },
@@ -388,11 +388,11 @@ export class BaskoContract {
     });
   }
 
-  private spendBasket(utxo: UTxO, redeemer: Data) {
+  spendBasket(utxo: UTxO, redeemer: Data) {
     return spend.plutus({ utxo, script: this.script, redeemer: { data: redeemer }, label: "basket" });
   }
 
-  private mintShares(qty: bigint) {
+  mintShares(qty: bigint) {
     return mint.plutus({
       script: this.script,
       redeemer: { data: Redeemer.shares() },
