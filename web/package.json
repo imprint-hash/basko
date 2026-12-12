@@ -1,0 +1,17 @@
+{
+  "name": "basko-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@meshsdk/core": "^2.0.1",
+    "devx-defi-off-chain": "file:../off-chain",
+    "vite": "^6.4.6",
+    "vite-plugin-node-polyfills": "^0.28.0"
+  }
+}

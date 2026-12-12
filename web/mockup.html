@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#F4F4EF; --card:#FBFBF8; --ink:#16201A; --muted:#5E6B62; --line:#DCE0D7;
+  --green:#1E5A43; --green-soft:#E3ECE5; --btc:#B7791F; --usd:#3F6F8F; --ada:#1E5A43;
+  --ok:#1E7A4F; --ok-soft:#E1F0E7; --bad:#A33A2B;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111713; --card:#18201B; --ink:#E8EDE7; --muted:#9AA89E; --line:#2A352E;
+    --green:#5FB58F; --green-soft:#1E2C24; --btc:#D9A548; --usd:#7FAED0; --ada:#5FB58F;
+    --ok:#62C08F; --ok-soft:#1B2E23; --bad:#E07A68;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111713; --card:#18201B; --ink:#E8EDE7; --muted:#9AA89E; --line:#2A352E;
+  --green:#5FB58F; --green-soft:#1E2C24; --btc:#D9A548; --usd:#7FAED0; --ada:#5FB58F;
+  --ok:#62C08F; --ok-soft:#1B2E23; --bad:#E07A68;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font:700 26px/1 "Familjen Grotesk",sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand i{width:22px;height:22px;border-radius:6px;background:conic-gradient(var(--ada) 0 40%,var(--btc) 40% 70%,var(--usd) 70% 100%)}
+.net{font:500 12px "IBM Plex Mono",monospace;color:var(--muted);border:1px solid var(--line);padding:4px 8px;border-radius:999px}
+button{font:600 15px "Public Sans",sans-serif;border-radius:10px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.primary{background:var(--green);border-color:var(--green);color:var(--paper)}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+h1{font:600 clamp(30px,4.4vw,46px)/1.08 "Familjen Grotesk",sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:22ch}
+.lede{color:var(--muted);max-width:60ch;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:16px;align-content:start}
+.label{font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.big{font:600 40px/1 "Familjen Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.big small{font-size:16px;color:var(--muted);font-weight:500}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;gap:2px}
+.bar span{display:block}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
+th{font:500 12px "IBM Plex Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+td.n,th.n{text-align:right;font-family:"IBM Plex Mono",monospace}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:baseline}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 12px "IBM Plex Mono",monospace;padding:3px 8px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.promises{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:820px){.promises{grid-template-columns:1fr}}
+.promise{border-top:2px solid var(--green);padding-top:10px}
+.promise b{display:block;font:600 17px "Familjen Grotesk",sans-serif}
+.promise p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.lab h2{font:600 28px/1.1 "Familjen Grotesk",sans-serif;margin:0}
+.attack{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.attack:last-child{border-bottom:0}
+.stamp{font:600 12px "IBM Plex Mono",monospace;letter-spacing:.06em;padding:5px 10px;border-radius:6px;background:var(--ok-soft);color:var(--ok);border:1px solid currentColor;transform:rotate(-2deg)}
+.stamp.wait{background:transparent;color:var(--muted);border-style:dashed;transform:none}
+.attack small{display:block;color:var(--muted);font:400 12px "IBM Plex Mono",monospace}
+.tx{font:400 12px "IBM Plex Mono",monospace;color:var(--muted);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><i aria-hidden="true"></i>Basko</div>
+    <div class="row" style="align-items:center"><span class="net">Cardano · Preview</span><button class="primary">Connect wallet</button></div>
+  </header>
+
+  <section>
+    <h1>An index fund for crypto that pays you while you hold it.</h1>
+    <p class="lede">One token, a sensible mix of Cardano assets, earning staking rewards. Nobody can freeze it, lose it or trick it. Not even us.</p>
+  </section>
+
+  <div class="grid">
+    <div class="card">
+      <div>
+        <div class="label">Basko Starter · total value</div>
+        <div class="big">1,050.00 <small>ADA</small></div>
+      </div>
+      <div class="bar" role="img" aria-label="40% ADA, 30% tBTC, 30% tUSD">
+        <span style="width:40%;background:var(--ada)"></span><span style="width:30%;background:var(--btc)"></span><span style="width:30%;background:var(--usd)"></span>
+      </div>
+      <table>
+        <thead><tr><th>Inside</th><th class="n">Amount</th><th class="n">Share</th><th class="n">Target</th></tr></thead>
+        <tbody>
+          <tr><td><span class="dot" style="background:var(--ada)"></span>ADA</td><td class="n">390.40</td><td class="n">37.2%</td><td class="n">40%</td></tr>
+          <tr><td><span class="dot" style="background:var(--btc)"></span>tBTC <span class="pill">test stand-in</span></td><td class="n">0.00127001</td><td class="n">27.2%</td><td class="n">30%</td></tr>
+          <tr><td><span class="dot" style="background:var(--usd)"></span>tUSD <span class="pill">test stand-in</span></td><td class="n">126.00</td><td class="n">30.0%</td><td class="n">30%</td></tr>
+        </tbody>
+      </table>
+      <div class="row"><span class="pill">● Staked with APEX</span><span class="pill">Rewards waiting: 0.00 ADA</span><span class="pill">Last auction paid +1.2% over market</span></div>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="label">Your share</div>
+        <div class="big">50.00 <small>BASKO</small></div>
+        <p class="lede" style="margin-top:6px">≈ 50.00 ADA · 4.76% of the basket</p>
+      </div>
+      <div class="row"><button class="primary">Join</button><button>Leave</button></div>
+      <p class="tx">Leaving always works, even if joins are paused. You get your exact share of every coin back.</p>
+    </div>
+  </div>
+
+  <div class="promises">
+    <div class="promise"><b>Nobody can freeze it</b><p>Your coins sit in a Cardano contract, not with a company.</p></div>
+    <div class="promise"><b>Nobody can trick it</b><p>No price feed to fake. Rebalancing runs as auctions where traders compete.</p></div>
+    <div class="promise"><b>No surprise rule changes</b><p>Rule changes wait in IOG's Settings contract. Anyone can leave first.</p></div>
+  </div>
+
+  <div class="card lab">
+    <div>
+      <div class="label">Live on Cardano Preview</div>
+      <h2>Try to rob Basko</h2>
+      <p class="lede">Each button builds a real transaction against the live basket. The contract has to say no.</p>
+    </div>
+    <div>
+      <div class="attack"><div>Leave with 10 BASKO but take twice your share<small>overdraw-on-leave</small></div><span class="stamp">REJECTED BY CONTRACT</span><button>Try it</button></div>
+      <div class="attack"><div>A stranger opens an auction<small>stranger-opens-auction</small></div><span class="stamp">REJECTED BY CONTRACT</span><button>Try it</button></div>
+      <div class="attack"><div>Sell tBTC at half the market price<small>fake-price-auction</small></div><span class="stamp">REJECTED BY CONTRACT</span><button>Try it</button></div>
+      <div class="attack"><div>Auction half the basket at once<small>oversized-auction</small></div><span class="stamp wait">not tried yet</span><button>Try it</button></div>
+      <div class="attack"><div>"Compound rewards" while taking coins out<small>drain-basket</small></div><span class="stamp wait">not tried yet</span><button>Try it</button></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

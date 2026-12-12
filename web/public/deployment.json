@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "seedUtxo": {
+      "txHash": "bea529197c535c4d7127e8231158e6810c1a156323eb5d06a447f519572c2c9b",
+      "outputIndex": 0
+    },
+    "authKeyHash": "8aa44b92b4302e6fe4323f12b376306d66feb6ea1a5c70c75d483df3",
+    "applyDelay": 120000
+  },
+  "testPolicy": "d441227553a0f1a965fee7d60a0f724b368dd1bddbc208730fccebcf",
+  "seed": {
+    "txHash": "78ed7d338c33c61f085dfaae079e8fc6d98d94eb62653ea5ecec49a6b137ed9e",
+    "outputIndex": 1
+  },
+  "network": "preprod",
+  "labPayer": "addr_test1qz92gjujksczumlyxgl39vmkxpkkdl4kagd9cux8t4yrmuardnf4s8ztrpxcrgwd9terdedl77f0r95qwusenqp98pxquwqv3m",
+  "pool": "pool1wn6a6f23ctq06udwhw27ravdpd6zcr7jlut3yez0wzdackz3222",
+  "proof": [
+    {
+      "label": "Mint test stand-ins (tBTC, tUSD)",
+      "tx": "bea529197c535c4d7127e8231158e6810c1a156323eb5d06a447f519572c2c9b"
+    },
+    {
+      "label": "Launch the rules in IOG's Settings contract",
+      "tx": "78ed7d338c33c61f085dfaae079e8fc6d98d94eb62653ea5ecec49a6b137ed9e"
+    },
+    {
+      "label": "Create Basko Starter (40/30/30, 1,000 BASKO)",
+      "tx": "a590097987236c0ab0dace1aa07330389cb116d916ba9cdca697918df0e64bba"
+    },
+    {
+      "label": "Join: +100 BASKO, paid in kind",
+      "tx": "e3e856bbc0817a9bede243c5b894ec9d1adec397af7b4ca4f4206b90ede7b91e"
+    },
+    {
+      "label": "Leave: \u221250 BASKO, fair slice of every coin back",
+      "tx": "1ad32f0c1b7da1968edbe6851bab3c68c5bc313bf07d97ff0640907cfa4cd63e"
+    },
+    {
+      "label": "Stake the basket's ADA with a pool",
+      "tx": "7cad64e062df5b7ed21c9a95fef042b732a45bf644bcc9d8b9bab97c00121c70"
+    },
+    {
+      "label": "Rebalancer opens a capped auction",
+      "tx": "7d8c0a3a3efa906c53d69f8e67621ad93d3ae82e792e88c4d27d7f7c168da5aa"
+    },
+    {
+      "label": "Trader fills it, above the last market price",
+      "tx": "8e3cbab25f07b5e173b84dfc753619ddacd3e6ec9f48547ca509718ec807798c"
+    }
+  ]
+}

@@ -1,15 +1,15 @@
 {
   "settings": {
     "seedUtxo": {
-      "txHash": "383ca6210979af194279597a42876fe57b030eb8b81022007ee3a73b02f73b71",
+      "txHash": "bea529197c535c4d7127e8231158e6810c1a156323eb5d06a447f519572c2c9b",
       "outputIndex": 0
     },
     "authKeyHash": "8aa44b92b4302e6fe4323f12b376306d66feb6ea1a5c70c75d483df3",
     "applyDelay": 120000
   },
-  "testPolicy": "1ea0c2ad65f243c5958715d235e86a2295920c05389ac959da6d3136",
+  "testPolicy": "d441227553a0f1a965fee7d60a0f724b368dd1bddbc208730fccebcf",
   "seed": {
-    "txHash": "f76f4e1fcee1e8d76299540c81bc80a081150c634e7f2bfa68a9de9fc004cf8a",
+    "txHash": "78ed7d338c33c61f085dfaae079e8fc6d98d94eb62653ea5ecec49a6b137ed9e",
     "outputIndex": 1
   }
 }

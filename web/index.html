@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basko</title>
+<meta name="description" content="A crypto index fund on Cardano. Nobody can freeze, lose or trick it.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="brand" href="#top"><i class="logo" aria-hidden="true"></i>Basko</a>
+  <nav class="links" aria-label="Sections">
+    <a href="#basket">Basket</a><a href="#join">Join</a><a href="#lab">Try to rob it</a><a href="#how">How it works</a><a href="#proof">Proof</a>
+  </nav>
+  <div class="nav-right">
+    <span class="net" id="net">Cardano · Preprod</span>
+    <button class="btn primary" id="connect" type="button">Connect wallet</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="h1">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">A crypto index fund on Cardano</p>
+        <h1 id="h1">Put your coins in one basket.<span>Nobody can freeze, lose or trick it.</span></h1>
+        <p class="sub">One BASKO token holds a fair slice of ADA, Bitcoin and dollars. The ADA inside earns staking rewards, which more than cover the fee. No company holds the coins: a Cardano contract does.</p>
+        <div class="ctas"><a class="btn gold" href="#join">Join the basket</a><a class="btn" href="#lab">Try to rob it</a></div>
+      </div>
+      <div class="hero-art">
+        <div class="glow" aria-hidden="true"></div>
+        <svg viewBox="0 0 400 420" role="img" aria-labelledby="art-t">
+          <title id="art-t">A basket opens, an ADA, a Bitcoin and a dollar coin drop in, the lid closes and one BASKO share comes out</title>
+          <defs><clipPath id="bk-body"><path d="M84 190 L118 338 Q200 368 282 338 L316 190 A116 30 0 0 1 84 190 Z"/></clipPath></defs>
+          <ellipse class="bk-shadow" cx="200" cy="392" rx="110" ry="14" fill="#000"/>
+          <g class="bk-float">
+            <ellipse cx="200" cy="190" rx="116" ry="30" fill="#123A2B"/>
+            <ellipse cx="200" cy="196" rx="100" ry="22" fill="#0A2018"/>
+            <g class="bk-coin c1" style="--sx:-150px;--sy:-190px"><g class="bk-spin"><circle cx="200" cy="232" r="30" fill="#2A7352" stroke="#CFE6D8" stroke-width="4"/><text x="200" y="244" text-anchor="middle" font-size="32" fill="#F4F4EF">₳</text></g></g>
+            <g class="bk-coin c2" style="--sx:20px;--sy:-250px"><g class="bk-spin"><circle cx="200" cy="232" r="30" fill="#D9A548" stroke="#FAEEDA" stroke-width="4"/><text x="200" y="244" text-anchor="middle" font-size="32" fill="#14110A">₿</text></g></g>
+            <g class="bk-coin c3" style="--sx:160px;--sy:-200px"><g class="bk-spin"><circle cx="200" cy="232" r="30" fill="#4F86AD" stroke="#E6F1FB" stroke-width="4"/><text x="200" y="244" text-anchor="middle" font-size="32" fill="#FBFBF8">$</text></g></g>
+            <path d="M84 190 L118 338 Q200 368 282 338 L316 190 A116 30 0 0 1 84 190 Z" fill="#2A7352"/>
+            <g clip-path="url(#bk-body)" fill="none" stroke-linecap="round">
+              <path d="M70 236 Q200 272 330 236" stroke="#3D9168" stroke-width="14"/>
+              <path d="M70 274 Q200 308 330 274" stroke="#3D9168" stroke-width="14"/>
+              <path d="M70 312 Q200 344 330 312" stroke="#3D9168" stroke-width="14"/>
+              <g stroke="#123A2B" stroke-width="3" opacity=".55"><path d="M120 200 L140 350"/><path d="M160 210 L170 360"/><path d="M200 214 L200 364"/><path d="M240 210 L230 360"/><path d="M280 200 L260 350"/></g>
+            </g>
+            <path d="M84 190 A116 30 0 0 0 316 190" fill="none" stroke="#D9A548" stroke-width="10" stroke-linecap="round"/>
+            <rect x="186" y="214" width="28" height="22" rx="5" fill="#0E1A15" stroke="#D9A548" stroke-width="3"/>
+            <g class="bk-lid">
+              <path d="M80 186 A120 32 0 0 1 320 186 L320 192 A120 32 0 0 1 80 192 Z" fill="#2A7352"/>
+              <ellipse cx="200" cy="186" rx="120" ry="32" fill="#3D9168"/>
+              <ellipse cx="200" cy="186" rx="96" ry="22" fill="none" stroke="#2A7352" stroke-width="3" opacity=".8"/>
+              <ellipse cx="200" cy="186" rx="70" ry="15" fill="none" stroke="#2A7352" stroke-width="3" opacity=".6"/>
+              <path d="M80 189 A120 32 0 0 0 320 189" fill="none" stroke="#D9A548" stroke-width="8" stroke-linecap="round"/>
+              <ellipse cx="200" cy="176" rx="20" ry="9" fill="#B7791F"/>
+              <ellipse cx="200" cy="172" rx="14" ry="6" fill="#E9C175"/>
+            </g>
+            <g class="bk-share"><rect x="146" y="100" width="108" height="34" rx="17" fill="#D9A548"/><text x="200" y="123" text-anchor="middle" font-size="15" fill="#14110A">+1 BASKO</text></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="basket" aria-labelledby="basket-h">
+    <div class="sec-head">
+      <p class="kicker">Live on Cardano <span data-net>Preprod</span></p>
+      <h2 id="basket-h">Basko Starter</h2>
+    </div>
+    <div class="two">
+      <div class="card" id="basket-card" aria-live="polite">
+        <div><div class="label">Total value</div><div class="big" id="nav">…</div><div class="muted" id="per-share"></div></div>
+        <div class="bar" id="mix-bar" role="img" aria-label="Basket mix"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Inside</th><th class="n">Amount</th><th class="n">Now</th><th class="n">Target</th></tr></thead>
+          <tbody id="holdings"><tr><td colspan="4" class="muted">Reading the chain…</td></tr></tbody>
+        </table></div>
+        <div class="pills" id="basket-pills"></div>
+      </div>
+      <div class="card" id="rules-card">
+        <div class="label">Rules, kept in IOG's Settings contract</div>
+        <ul class="rules" id="rules"><li class="muted">Reading the chain…</li></ul>
+        <p class="muted small">A rule change waits <b id="delay">…</b> before it applies, so anyone who disagrees can leave first. Leaving never reads the rules, so nobody can switch it off.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="join" aria-labelledby="join-h">
+    <div class="sec-head">
+      <p class="kicker">Your share</p>
+      <h2 id="join-h">Join or leave, in kind</h2>
+      <p class="lede">You put in a slice of every coin, in the same mix as the basket, and get BASKO. Leaving gives you back your exact slice of every coin. There's no price to trust and no swap in between.</p>
+    </div>
+    <div class="two">
+      <div class="card">
+        <div class="label">Your wallet</div>
+        <div id="wallet-box"><p class="muted">Connect a Cardano wallet (Lace, Eternl…) set to <span data-net>Preprod</span>.</p></div>
+        <div class="row"><button class="btn" id="get-coins" type="button" disabled>Get test tBTC + tUSD</button></div>
+        <p class="muted small">tBTC and tUSD are test stand-ins anyone can mint on <span data-net>Preprod</span>. You also need test ADA from the <a href="https://docs.cardano.org/cardano-testnets/tools/faucet" target="_blank" rel="noopener">Cardano faucet</a>.</p>
+      </div>
+      <div class="card">
+        <label class="label" for="shares">Shares</label>
+        <div class="row"><input id="shares" type="number" min="1" step="1" value="10" inputmode="numeric"><span class="muted">BASKO</span></div>
+        <div id="quote" class="quote muted" aria-live="polite"></div>
+        <div class="row"><button class="btn gold" id="join-btn" type="button" disabled>Join</button><button class="btn" id="leave-btn" type="button" disabled>Leave</button></div>
+        <p class="status" id="tx-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="lab" aria-labelledby="lab-h">
+    <div class="sec-head">
+      <p class="kicker">Live on Cardano <span data-net>Preprod</span></p>
+      <h2 id="lab-h">Try to rob Basko</h2>
+      <p class="lede">Each button builds a real transaction against the live basket and runs the contract on it, right here in your browser. No wallet needed. The contract has to say no. The last row is a fair move, there to show the "no" isn't just a broken setup.</p>
+    </div>
+    <div class="card lab" id="attacks"></div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-h">
+    <div class="sec-head"><p class="kicker">How it works</p><h2 id="how-h">Three promises, enforced by code</h2></div>
+    <div class="promises">
+      <div class="promise"><h3>Nobody can freeze it</h3><p>The coins sit in a Cardano contract, not with a company. Leaving works even when joins are paused, and it never depends on anyone's permission.</p></div>
+      <div class="promise"><h3>Nobody can trick it</h3><p>There's no price feed to fake. The basket rebalances by selling small slices in slow auctions with price floors, and traders compete to fill them.</p></div>
+      <div class="promise"><h3>No surprise rule changes</h3><p>The rules live in IOG's Settings contract. Every change waits in public before it applies, so holders can see it coming and leave first.</p></div>
+    </div>
+    <div class="why card">
+      <h3>Why this matters</h3>
+      <p>Saving in crypto today means trusting a company or doing it all yourself. Celsius froze about $12B of customer money in 2022. FTX left an ~$8B hole. On-chain index funds tried to fix that, and Indexed Finance lost $16M when attackers faked the prices its rebalancing trusted. Basko keeps the convenience and removes the trust.</p>
+    </div>
+  </section>
+
+  <section class="section" id="proof" aria-labelledby="proof-h">
+    <div class="sec-head"><p class="kicker">Proof</p><h2 id="proof-h">Every step, on chain</h2></div>
+    <div class="card"><ul class="proof" id="proof-list"></ul></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Basko · built with cardano-init, Aiken, MeshJS and IOG's ContractsLibrary · test network only, unaudited</span>
+  <a href="https://github.com/imprint-hash/devx-defi" target="_blank" rel="noopener">Source code</a>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

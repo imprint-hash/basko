@@ -1,0 +1,85 @@
+<style>
+.bh{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px;align-items:center;background:#0E1A15;color:#EEF2EC;border-radius:16px;padding:32px 28px;overflow:hidden}
+.bh::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(150,210,180,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(150,210,180,.06) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.bh>*{position:relative}
+.bh .eb{font-size:13px;color:#8FB8A2;margin:0 0 14px}
+.bh h1{margin:0;font-size:38px;line-height:1.05;font-weight:500;letter-spacing:-.02em}
+.bh h1 span{display:block;color:#9AA89E;font-weight:400}
+.bh .sub{margin:14px 0 0;color:#A9B6AD;font-size:15px;line-height:1.6;max-width:34ch}
+.bh .ctas{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.bh .btn{border-radius:10px;padding:10px 16px;font-size:15px;border:1px solid #2F4A3D;background:#15261F;color:#EEF2EC}
+.bh .btn.p{background:#D9A548;border-color:#D9A548;color:#14110A}
+.bh .glow{position:absolute;left:50%;top:55%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:#3FA77A;opacity:.12;animation:bk-pulse 8s ease-in-out infinite}
+.bh svg{width:100%;max-width:340px;display:block;margin:0 auto;overflow:visible}
+.bk-float{animation:bk-bob 4s ease-in-out infinite alternate}
+.bk-shadow{transform-box:fill-box;transform-origin:center;animation:bk-shadow 4s ease-in-out infinite alternate}
+.bk-lid{transform-box:fill-box;transform-origin:0% 70%;animation:bk-lid 8s cubic-bezier(.65,0,.35,1) infinite}
+.bk-coin{animation:bk-drop 8s cubic-bezier(.45,0,.55,1) infinite;opacity:0}
+.bk-coin.c2{animation-delay:.64s}.bk-coin.c3{animation-delay:1.28s}
+.bk-spin{transform-box:fill-box;transform-origin:center;animation:bk-spin 8s linear infinite}
+.bk-coin.c2 .bk-spin{animation-delay:.64s}.bk-coin.c3 .bk-spin{animation-delay:1.28s}
+.bk-share{opacity:0;animation:bk-share 8s ease-out infinite}
+@keyframes bk-bob{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+@keyframes bk-shadow{from{transform:scale(1);opacity:.22}to{transform:scale(.88);opacity:.14}}
+@keyframes bk-lid{0%,8%{transform:rotate(0)}16%,58%{transform:rotate(-58deg) translate(-6px,-10px)}68%{transform:rotate(3deg)}72%,100%{transform:rotate(0)}}
+@keyframes bk-drop{0%,15%{opacity:0;transform:translate(var(--sx),var(--sy))}18%{opacity:1;transform:translate(var(--sx),var(--sy))}30%{opacity:1;transform:translate(0,0)}31%,100%{opacity:0;transform:translate(0,0)}}
+@keyframes bk-spin{0%,18%{transform:rotate(0)}30%,100%{transform:rotate(320deg)}}
+@keyframes bk-share{0%,72%{opacity:0;transform:translateY(10px)}78%,90%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-24px)}}
+@keyframes bk-pulse{0%,68%{transform:scale(1);opacity:.12}76%{transform:scale(1.15);opacity:.24}100%{transform:scale(1);opacity:.12}}
+@media (prefers-reduced-motion:reduce){.bk-float,.bk-shadow,.bk-lid,.bk-coin,.bk-spin,.bk-share,.bh .glow{animation:none}.bk-coin{opacity:0}}
+@media (max-width:640px){.bh{grid-template-columns:1fr}}
+</style>
+<div class="bh">
+  <div>
+    <p class="eb">A crypto index fund on Cardano</p>
+    <h1>Put your coins in one basket.<span>Nobody can freeze, lose or trick it.</span></h1>
+    <p class="sub">One BASKO token holds a fair slice of ADA, Bitcoin and dollars, and its ADA earns staking rewards while you hold.</p>
+    <div class="ctas"><span class="btn p">Join the basket</span><span class="btn">Try to rob it</span></div>
+  </div>
+  <div style="position:relative">
+    <div class="glow" aria-hidden="true"></div>
+    <svg viewBox="0 0 400 420" role="img" aria-label="A basket opens, an ADA, a Bitcoin and a dollar coin drop in, the lid closes and one BASKO share comes out">
+      <defs>
+        <clipPath id="bk-body"><path d="M84 190 L118 338 Q200 368 282 338 L316 190 A116 30 0 0 1 84 190 Z"/></clipPath>
+      </defs>
+      <ellipse class="bk-shadow" cx="200" cy="392" rx="110" ry="14" fill="#000"/>
+      <g class="bk-float">
+        <ellipse cx="200" cy="190" rx="116" ry="30" fill="#123A2B"/>
+        <ellipse cx="200" cy="196" rx="100" ry="22" fill="#0D2B20"/>
+        <g class="bk-coin c1" style="--sx:-150px;--sy:-190px">
+          <g class="bk-spin"><circle cx="200" cy="232" r="30" fill="#1E5A43" stroke="#E3ECE5" stroke-width="4"/><text x="200" y="244" text-anchor="middle" font-size="32" fill="#F4F4EF" font-weight="500">₳</text></g>
+        </g>
+        <g class="bk-coin c2" style="--sx:20px;--sy:-250px">
+          <g class="bk-spin"><circle cx="200" cy="232" r="30" fill="#B7791F" stroke="#FAEEDA" stroke-width="4"/><text x="200" y="244" text-anchor="middle" font-size="32" fill="#FBFBF8" font-weight="500">₿</text></g>
+        </g>
+        <g class="bk-coin c3" style="--sx:160px;--sy:-200px">
+          <g class="bk-spin"><circle cx="200" cy="232" r="30" fill="#3F6F8F" stroke="#E6F1FB" stroke-width="4"/><text x="200" y="244" text-anchor="middle" font-size="32" fill="#FBFBF8" font-weight="500">$</text></g>
+        </g>
+        <path d="M84 190 L118 338 Q200 368 282 338 L316 190 A116 30 0 0 1 84 190 Z" fill="#2A7352"/>
+        <g clip-path="url(#bk-body)" fill="none" stroke-linecap="round">
+          <path d="M70 236 Q200 272 330 236" stroke="#3D9168" stroke-width="14"/>
+          <path d="M70 274 Q200 308 330 274" stroke="#3D9168" stroke-width="14"/>
+          <path d="M70 312 Q200 344 330 312" stroke="#3D9168" stroke-width="14"/>
+          <g stroke="#123A2B" stroke-width="3" opacity=".55">
+            <path d="M120 200 L140 350"/><path d="M160 210 L170 360"/><path d="M200 214 L200 364"/><path d="M240 210 L230 360"/><path d="M280 200 L260 350"/>
+          </g>
+        </g>
+        <path d="M84 190 A116 30 0 0 0 316 190" fill="none" stroke="#D9A548" stroke-width="10" stroke-linecap="round"/>
+        <rect x="186" y="214" width="28" height="22" rx="5" fill="#F4F4EF" stroke="#B7791F" stroke-width="3"/>
+        <g class="bk-lid">
+          <path d="M80 186 A120 32 0 0 1 320 186 L320 192 A120 32 0 0 1 80 192 Z" fill="#2A7352"/>
+          <ellipse cx="200" cy="186" rx="120" ry="32" fill="#3D9168"/>
+          <ellipse cx="200" cy="186" rx="96" ry="22" fill="none" stroke="#1E5A43" stroke-width="3" opacity=".6"/>
+          <ellipse cx="200" cy="186" rx="70" ry="15" fill="none" stroke="#1E5A43" stroke-width="3" opacity=".45"/>
+          <path d="M80 189 A120 32 0 0 0 320 189" fill="none" stroke="#D9A548" stroke-width="8" stroke-linecap="round"/>
+          <ellipse cx="200" cy="176" rx="20" ry="9" fill="#B7791F"/>
+          <ellipse cx="200" cy="172" rx="14" ry="6" fill="#D9A548"/>
+        </g>
+        <g class="bk-share">
+          <rect x="146" y="100" width="108" height="34" rx="17" fill="#D9A548" stroke="#D9A548" stroke-width="2"/>
+          <text x="200" y="123" text-anchor="middle" font-size="15" fill="#14110A" font-weight="500">+1 BASKO</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+</div>

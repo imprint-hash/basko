@@ -1,4 +1,4 @@
-import { type BuiltTx, guard, type TxWallet, validity } from "@meshsdk/core";
+import { type BuiltTx, guard, type Payer, validity } from "@meshsdk/core";
 
 import {
   type Auction,
@@ -30,14 +30,20 @@ export type AttackName =
 export const ATTACKS: Record<AttackName, string> = {
   "overdraw-on-leave": "Leave with 10 BASKO but take twice your fair share",
   "stranger-opens-auction": "A stranger (not the rebalancer) opens an auction",
-  "fake-price-auction": "Rebalancer sells tBTC at half the last market price",
+  "fake-price-auction": "Replay the Indexed Finance trick: sell tBTC at half its price",
   "oversized-auction": "Rebalancer auctions 50% of the basket's tBTC at once",
   "drain-basket": "Claim to 'compound rewards' while taking 10 tUSD out",
   "underpay-auction": "Fill the open auction paying 1 lovelace",
   "control-honest-auction": "CONTROL: rebalancer opens an honest 1% auction (must be ALLOWED)",
 };
 
-export type AttackResult = { attack: AttackName; blocked: boolean; reason: string };
+export type AttackResult = {
+  attack: AttackName;
+  blocked: boolean;
+  reason: string;
+  /** Set when an auction-opening move had to wait for the rules' cooldown. */
+  cooldownUntil?: number;
+};
 
 const STRANGER = "55".repeat(28);
 
@@ -53,7 +59,7 @@ async function attempt(build: () => Promise<BuiltTx>): Promise<{ blocked: boolea
 
 export async function runAttack(
   basko: BaskoContract,
-  wallet: TxWallet,
+  wallet: Payer,
   attack: AttackName,
   now: number,
 ): Promise<AttackResult> {
@@ -111,9 +117,21 @@ export async function runAttack(
     case "stranger-opens-auction":
       r = await attempt(() => fairAuction(1000n, 95n, STRANGER));
       break;
-    case "control-honest-auction":
+    case "control-honest-auction": {
+      const readyAt = s.datum.lastAuctionAt + Number(params.cooldownMs);
+      const live = s.datum.auction && now <= s.datum.auction.endTime;
+      if (live || now < readyAt) {
+        const until = live ? Math.max(readyAt, s.datum.auction!.endTime) : readyAt;
+        return {
+          attack,
+          blocked: true,
+          reason: "The rules' cooldown is running: an auction ended recently, so no new one may open yet.",
+          cooldownUntil: until,
+        };
+      }
       r = await attempt(() => fairAuction(1000n, 95n, params.rebalancer));
       break;
+    }
     case "fake-price-auction":
       r = await attempt(() => fairAuction(1000n, 50n, params.rebalancer));
       break;

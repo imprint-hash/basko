@@ -15,6 +15,10 @@ import {
   type Mark,
   LOVELACE,
   markOf,
+  mintTestCoinsParts,
+  TBTC,
+  TEST_COIN_POLICY,
+  TUSD,
   navLovelace,
   priceFor,
   unitOf,
@@ -51,9 +55,6 @@ import { launchSettings } from "./settings.js";
 //   npx tsx src/cli.ts compound | delegate <poolId>
 //   npx tsx src/cli.ts pause-joins | resume-joins       # Settings propose + apply
 
-// Test stand-ins, minted by the setup wallet. 1 tBTC = 1e8 units, 1 tUSD = 1e6.
-export const TBTC = stringToHex("tBTC");
-export const TUSD = stringToHex("tUSD");
 
 /** Starting marks: ADA $0.40, BTC $90,000, USD $1 (lovelace per unit). */
 const startMarks = (testPolicy: string): Mark[] => [
@@ -177,19 +178,13 @@ async function setup(applyDelay: number): Promise<void> {
     await new Promise((r) => setTimeout(r, 3000));
   }
 
-  // 1. Test stand-in tokens (tBTC, tUSD) under a policy only this wallet can mint.
-  const forging = ForgeScript.withOneSignature(address);
-  const testPolicy = resolveScriptHash(forging);
+  // 1. Test stand-in tokens (tBTC, tUSD). Their policy is an open test-coin
+  //    faucet: anyone (e.g. a visitor of the web app) can mint some to join.
+  const testPolicy = TEST_COIN_POLICY;
   const builder = new TxBuilder({ network, provider });
-  const mintTx = await builder.build(
-    [
-      mint.native({
-        script: forging,
-        assets: { [TBTC]: 100_000_000n, [TUSD]: 1_000_000_000_000n },
-      }),
-    ],
-    { payer: wallet },
-  );
+  const mintTx = await builder.build(mintTestCoinsParts(100_000_000n, 1_000_000_000_000n), {
+    payer: wallet,
+  });
   await send("Minted test stand-ins: 1 tBTC and 1,000,000 tUSD.", mintTx, provider, address);
 
   // 2. The basket's rules, in the contracts-library Settings contract.

@@ -9,6 +9,7 @@ import {
   mConStr3,
   mConStr,
   certificate,
+  ForgeScript,
   guard,
   mint,
   type NetworkInput,
@@ -21,6 +22,7 @@ import {
   spend,
   stringToHex,
   TxBuilder,
+  type Payer,
   type TxWallet,
   type UTxO,
   validity,
@@ -307,7 +309,8 @@ export type BasketState = {
 export type BaskoInput = {
   provider: ChainIO;
   network: NetworkInput;
-  wallet: TxWallet;
+  /** Who pays and signs: a wallet, or a bare address for read-only builds (e.g. the attack lab). */
+  wallet: TxWallet | Payer;
   settings: SettingsRef;
   /** The one-shot seed UTxO that identifies this basket. */
   seed: SeedRef;
@@ -562,4 +565,23 @@ export class BaskoContract {
       { payer: this.input.wallet },
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Test coins (preprod/devnet only)
+// ---------------------------------------------------------------------------
+
+/** Test stand-ins for Bitcoin and a dollar. 1 tBTC = 1e8 units, 1 tUSD = 1e6. */
+export const TBTC = stringToHex("tBTC");
+export const TUSD = stringToHex("tUSD");
+
+/**
+ * An open native policy (`all []`, always satisfied): a public faucet so any
+ * visitor can mint test coins and join a basket in kind. Never use on mainnet.
+ */
+export const TEST_COIN_SCRIPT = ForgeScript.fromNativeScript({ type: "all", scripts: [] });
+export const TEST_COIN_POLICY = resolveScriptHash(TEST_COIN_SCRIPT);
+
+export function mintTestCoinsParts(tbtcUnits: bigint, tusdUnits: bigint) {
+  return [mint.native({ script: TEST_COIN_SCRIPT, assets: { [TBTC]: tbtcUnits, [TUSD]: tusdUnits } })];
 }
