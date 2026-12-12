@@ -23,3 +23,5 @@ off-chain/.env
 # OS
 .DS_Store
 Thumbs.db
+devnet/logs/
+on-chain/plutus.json

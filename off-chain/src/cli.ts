@@ -1,9 +1,32 @@
-import { getBundledValidators, hasBundledBlueprint } from "./contract.js";
 import {
-  createGiftCardContractFromEnv,
+  type BuiltTx,
+  deserializeAddress,
+  ForgeScript,
+  mint,
+  resolveScriptHash,
+  stringToHex,
+  TxBuilder,
+} from "@meshsdk/core";
+
+import {
+  type Auction,
+  type AssetId,
+  type BasketParams,
+  type Mark,
+  LOVELACE,
+  markOf,
+  navLovelace,
+  priceFor,
+  unitOf,
+} from "./basko.js";
+import { hasBundledBlueprint } from "./contract.js";
+import {
+  type BaskoDeployment,
+  type BaskoEnv,
+  chainTimeOf,
+  createBaskoFromEnv,
   createWalletFromEnv,
   DEPLOYMENT_FILE,
-  type GiftCardEnv,
   loadDeployment,
   loadEnv,
   resolveNetwork,
@@ -14,234 +37,310 @@ import {
 } from "./node.js";
 import { launchSettings } from "./settings.js";
 
-// Runnable entry point for `just dev` / `npm start` and the Settings and gift
-// card commands. It submits real transactions when the blueprint is bundled and
-// the required environment variables are present, and degrades to guidance
-// otherwise. The blueprint is bundled from ../blueprint/plutus.json before this
-// runs (the npm "pre" hooks call scripts/bundle-blueprint.mjs).
+// Basko command line. Every command builds a real transaction, runs the
+// scripts locally (Mesh's evaluator), signs with the MNEMONIC wallet and
+// submits to the chain chosen by ../.env (a local devnet) or BLOCKFROST_URL.
 //
-//   npm start                                 # status: blueprint + env + settings
-//   npx tsx src/cli.ts settings-init [delayMs] # launch the Settings instance
-//   npx tsx src/cli.ts pause | unpause         # propose + apply the pause flag
-//   npx tsx src/cli.ts create <name> <lovelace>
-//   npx tsx src/cli.ts redeem <createTxHash>
+//   npx tsx src/cli.ts status
+//   npx tsx src/cli.ts setup [applyDelayMs]   # test tokens + Settings (rules)
+//   npx tsx src/cli.ts create                 # "Basko Starter" 40/30/30 basket
+//   npx tsx src/cli.ts join <shares> | leave <shares>
+//   npx tsx src/cli.ts auction <tbtc|tusd|ada> <amount>  # rebalancer
+//   npx tsx src/cli.ts take <amount>
+//   npx tsx src/cli.ts compound | delegate <poolId>
+//   npx tsx src/cli.ts pause-joins | resume-joins       # Settings propose + apply
 
-async function printStatus(): Promise<void> {
+// Test stand-ins, minted by the setup wallet. 1 tBTC = 1e8 units, 1 tUSD = 1e6.
+export const TBTC = stringToHex("tBTC");
+export const TUSD = stringToHex("tUSD");
+
+/** Starting marks: ADA $0.40, BTC $90,000, USD $1 (lovelace per unit). */
+const startMarks = (testPolicy: string): Mark[] => [
+  { asset: { policy: testPolicy, name: TBTC }, lovelace: 2250n, units: 1n },
+  { asset: { policy: testPolicy, name: TUSD }, lovelace: 5n, units: 2n },
+];
+
+const defaultParams = (rebalancer: string, testPolicy: string): BasketParams => ({
+  joinPaused: false,
+  rebalancer,
+  maxTrancheBps: 1000n,
+  maxStepBps: 1000n,
+  cooldownMs: 60_000n,
+  minDurationMs: 120_000n,
+  target: [
+    { asset: LOVELACE, bps: 4000n },
+    { asset: { policy: testPolicy, name: TBTC }, bps: 3000n },
+    { asset: { policy: testPolicy, name: TUSD }, bps: 3000n },
+  ],
+});
+
+type Deployment = BaskoDeployment & { testPolicy?: string };
+
+function requireEnv(): BaskoEnv {
   if (!hasBundledBlueprint()) {
-    console.log("No blueprint bundled.");
-    console.log(
-      "Build the on-chain component first:  just -f ../on-chain/Justfile build",
-    );
-    return;
+    throw new Error("No blueprint bundled. Build on-chain first: just -f ../on-chain/Justfile build");
   }
-
-  const { giftCard, redeem } = getBundledValidators();
-  console.log("Bundled on-chain blueprint:");
-  console.log(`  gift_card (mint):  ${giftCard.length} hex chars`);
-  console.log(`  redeem    (spend): ${redeem.length} hex chars`);
-  console.log("");
-
   const env = loadEnv();
-  if (!env.ok) {
-    console.log("To submit transactions, set the following (see .env.example):");
-    for (const key of env.missing) console.log(`  - ${key}`);
-    return;
-  }
-
-  const deployment = loadDeployment();
-  if (deployment === null) {
-    console.log("Environment ready. No Settings instance yet; launch one with:");
-    console.log("  npx tsx src/cli.ts settings-init");
-    return;
-  }
-  const { settings } = await createGiftCardContractFromEnv({ env: env.env, deployment });
-  try {
-    const state = await settings.read();
-    console.log(`Settings: pause_protocol = ${state.paused}`);
-    if (state.pending) {
-      const at = new Date(state.pending.applyAfter).toISOString();
-      console.log(`  pending: pause_protocol = ${state.pending.paused} (apply after ${at})`);
-    }
-  } catch (err) {
-    console.log(err instanceof Error ? err.message : String(err));
-  }
+  if (!env.ok) throw new Error(`Missing configuration: ${env.missing.join(", ")}. See .env.example.`);
+  return env.env;
 }
 
-function requireEnv(): GiftCardEnv {
-  if (!hasBundledBlueprint()) {
-    throw new Error(
-      "No blueprint bundled. Build on-chain first: " +
-        "just -f ../on-chain/Justfile build",
-    );
-  }
-  const env = loadEnv();
-  if (!env.ok) {
-    throw new Error(
-      `Missing required configuration: ${env.missing.join(", ")}. ` +
-        "See .env.example.",
-    );
-  }
-  return env.env;
+function requireDeployment(): Deployment {
+  const d = loadDeployment() as Deployment | null;
+  if (!d) throw new Error(`${DEPLOYMENT_FILE} missing. Run: npx tsx src/cli.ts setup`);
+  return d;
 }
 
 async function connect() {
   const env = requireEnv();
-  const deployment = loadDeployment();
-  if (deployment === null) {
-    throw new Error(
-      `No Settings instance (${DEPLOYMENT_FILE} missing). Launch one first: ` +
-        "npx tsx src/cli.ts settings-init",
-    );
-  }
-  return createGiftCardContractFromEnv({ env, deployment });
+  const deployment = requireDeployment();
+  const c = await createBaskoFromEnv({ env, deployment });
+  return { ...c, deployment };
 }
 
-async function settingsInit(applyDelay: number): Promise<void> {
+async function send(
+  label: string,
+  built: BuiltTx,
+  provider: Parameters<typeof waitForTx>[0],
+  address: string,
+): Promise<string> {
+  await built.sign();
+  await built.submit();
+  await waitForTx(provider, built.txHash, address);
+  console.log(`${label}\n  tx: ${built.txHash}`);
+  return built.txHash;
+}
+
+const fmt = (q: bigint, decimals: number) => {
+  const s = q.toString().padStart(decimals + 1, "0");
+  return decimals ? `${s.slice(0, -decimals)}.${s.slice(-decimals)}` : s;
+};
+
+function label(unit: string, testPolicy?: string): [string, number] {
+  if (unit === "lovelace") return ["ADA", 6];
+  if (testPolicy && unit === testPolicy + TBTC) return ["tBTC", 8];
+  if (testPolicy && unit === testPolicy + TUSD) return ["tUSD", 6];
+  return [unit.slice(0, 12) + "…", 0];
+}
+
+async function status(): Promise<void> {
+  const env = loadEnv();
+  if (!hasBundledBlueprint()) return console.log("No blueprint bundled. Build on-chain first.");
+  if (!env.ok) return console.log(`Set (see .env.example): ${env.missing.join(", ")}`);
+  const deployment = loadDeployment() as Deployment | null;
+  if (!deployment) return console.log("No deployment yet. Run: npx tsx src/cli.ts setup");
+  const { basko, settings } = await createBaskoFromEnv({ env: env.env, deployment });
+  const rules = await settings.read();
+  console.log(
+    `Rules (Settings): joins ${rules.params.joinPaused ? "PAUSED" : "open"}, ` +
+      `tranche ≤ ${Number(rules.params.maxTrancheBps) / 100}%, ` +
+      `price step ≤ ${Number(rules.params.maxStepBps) / 100}%`,
+  );
+  if (rules.pending) {
+    console.log(`  pending change applies after ${new Date(rules.pending.applyAfter).toISOString()}`);
+  }
+  if (!basko) return console.log("No basket yet. Run: npx tsx src/cli.ts create");
+  const s = await basko.state();
+  if (!s) return console.log(`No basket at ${basko.address} yet.`);
+  const nav = navLovelace(s.holdings, s.datum.marks);
+  console.log(`Basket ${basko.policyId}`);
+  console.log(`  address: ${basko.address}`);
+  for (const [unit, q] of s.holdings) {
+    const [name, dec] = label(unit, deployment.testPolicy);
+    const m = markOf(s.datum.marks, unit === "lovelace" ? LOVELACE : { policy: unit.slice(0, 56), name: unit.slice(56) });
+    const value = m ? (q * m.num) / m.den : 0n;
+    const pct = nav > 0n ? Number((value * 10000n) / nav) / 100 : 0;
+    console.log(`  ${name.padEnd(5)} ${fmt(q, dec).padStart(18)}  (${pct}% of value)`);
+  }
+  console.log(`  value: ${fmt(nav, 6)} ADA at last market prices`);
+  console.log(`  shares: ${fmt(s.datum.supply, 6)} BASKO  (1 BASKO = ${(Number(nav) / Number(s.datum.supply)).toFixed(6)} ADA)`);
+  console.log(`  staking rewards waiting: ${fmt(await basko.pendingRewards(), 6)} ADA`);
+  const a = s.datum.auction;
+  if (a) {
+    const [sell] = label(unitOf(a.sell), deployment.testPolicy);
+    const [buy] = label(unitOf(a.buy), deployment.testPolicy);
+    console.log(
+      `  auction: ${a.remaining} units of ${sell} for ${buy}, ` +
+        `${new Date(a.startTime).toISOString()} → ${new Date(a.endTime).toISOString()}`,
+    );
+  }
+}
+
+async function setup(applyDelay: number): Promise<void> {
   const env = requireEnv();
   const { wallet, provider } = await createWalletFromEnv(env);
-
-  // On a local devnet, top the wallet up from the faucet so a fresh wallet has
-  // funds + collateral. Amount is in ADA. No-op (and not needed) on Blockfrost.
+  const network = await resolveNetwork(env, provider);
   const address = await wallet.getChangeAddress();
-  if (await topupOnDevnet(provider, address, "10000")) {
-    console.log(`Funded ${address.slice(0, 20)}… from the devnet faucet.`);
+  if (await topupOnDevnet(provider, address, "20000")) {
+    console.log(`Funded ${address.slice(0, 24)}… from the devnet faucet.`);
+    await new Promise((r) => setTimeout(r, 3000));
   }
 
+  // 1. Test stand-in tokens (tBTC, tUSD) under a policy only this wallet can mint.
+  const forging = ForgeScript.withOneSignature(address);
+  const testPolicy = resolveScriptHash(forging);
+  const builder = new TxBuilder({ network, provider });
+  const mintTx = await builder.build(
+    [
+      mint.native({
+        script: forging,
+        assets: { [TBTC]: 100_000_000n, [TUSD]: 1_000_000_000_000n },
+      }),
+    ],
+    { payer: wallet },
+  );
+  await send("Minted test stand-ins: 1 tBTC and 1,000,000 tUSD.", mintTx, provider, address);
+
+  // 2. The basket's rules, in the contracts-library Settings contract.
+  const rebalancer = deserializeAddress(address).pubKeyHash;
   const { built, deployment } = await launchSettings({
     provider,
     wallet,
-    network: await resolveNetwork(env, provider),
+    network,
     applyDelay,
+    params: defaultParams(rebalancer, testPolicy),
   });
-  await built.sign();
-  await built.submit();
-  const { txHash } = built;
-  await waitForTx(provider, txHash, address);
-  saveDeployment(deployment);
-
-  console.log("Settings launched with pause_protocol = false.");
-  console.log(`  tx: ${txHash}`);
-  console.log(`  saved to ${DEPLOYMENT_FILE}; gift cards are bound to it.`);
+  await send("Launched the basket rules (Settings).", built, provider, address);
+  saveDeployment({ settings: deployment, testPolicy } as Deployment);
+  console.log(`Saved ${DEPLOYMENT_FILE}. Rule changes wait ${applyDelay} ms before they apply.`);
 }
 
-async function setPaused(paused: boolean): Promise<void> {
+async function create(): Promise<void> {
+  const env = requireEnv();
+  const deployment = requireDeployment();
+  const { wallet, provider } = await createWalletFromEnv(env);
+  const utxos = await wallet.getUtxos();
+  const seedUtxo = utxos.find((u) => u.output.amount.length === 1) ?? utxos[0];
+  if (!seedUtxo) throw new Error("Wallet is empty");
+  const seed = { txHash: seedUtxo.input.txHash, outputIndex: seedUtxo.input.outputIndex };
+  const { basko } = await createBaskoFromEnv({ env, deployment, seed });
+  const p = deployment.testPolicy!;
+  // "Basko Starter": 400 ADA, 300 ADA of tBTC, 300 ADA of tUSD.
+  const built = await basko!.create(
+    { lovelace: 400_000_000n, [p + TBTC]: 133_333n, [p + TUSD]: 120_000_000n },
+    1_000_000_000n,
+    startMarks(p),
+  );
+  await send('Created "Basko Starter" (40% ADA / 30% tBTC / 30% tUSD), 1,000 BASKO.', built, provider, await wallet.getChangeAddress());
+  saveDeployment({ ...deployment, seed });
+  console.log(`  basket address: ${basko!.address}`);
+}
+
+const assetArg = (name: string, testPolicy: string): AssetId => {
+  switch (name.toLowerCase()) {
+    case "ada":
+      return LOVELACE;
+    case "tbtc":
+      return { policy: testPolicy, name: TBTC };
+    case "tusd":
+      return { policy: testPolicy, name: TUSD };
+    default:
+      throw new Error("asset must be ada | tbtc | tusd");
+  }
+};
+
+async function openAuction(sellName: string, amount: bigint): Promise<void> {
+  const { basko, provider, wallet, deployment } = await connect();
+  const s = await basko!.state();
+  const sell = assetArg(sellName, deployment.testPolicy!);
+  const buy = sell.policy === "" ? assetArg("tusd", deployment.testPolicy!) : LOVELACE;
+  // Fair rate from the last market prices: units of buy per unit of sell.
+  const ms = markOf(s!.datum.marks, sell)!;
+  const mb = markOf(s!.datum.marks, buy)!;
+  const fair = { num: ms.num * mb.den, den: ms.den * mb.num };
+  const params = await basko!.params();
+  const now = await chainTimeOf(provider);
+  const auction: Auction = {
+    sell,
+    buy,
+    remaining: amount,
+    startRate: { num: fair.num * 105n, den: fair.den * 100n },
+    endRate: { num: fair.num * 95n, den: fair.den * 100n },
+    startTime: now,
+    endTime: now + Number(params.minDurationMs) * 2,
+  };
+  const built = await basko!.openAuction(auction, now);
+  await send("Rebalancer opened an auction (start +5%, floor −5% of the last market price).", built, provider, await wallet.getChangeAddress());
+}
+
+async function take(amount: bigint): Promise<void> {
+  const { basko, provider, wallet } = await connect();
+  const now = await chainTimeOf(provider);
+  const { built, paid } = await basko!.take(amount, now);
+  await send(`Filled ${amount} units, paid ${paid}.`, built, provider, await wallet.getChangeAddress());
+}
+
+async function setJoinPaused(paused: boolean): Promise<void> {
   const { settings, provider, wallet } = await connect();
   const address = await wallet.getChangeAddress();
-
-  // The settings validator rejects a proposal that doesn't change the value.
   const state = await settings.read();
-  if (state.paused === paused && state.pending === null) {
-    console.log(`Already pause_protocol = ${paused}; nothing to do.`);
-    return;
-  }
-
+  const next = { ...state.params, joinPaused: paused };
   let applyAfter: number;
-  if (state.pending?.paused === paused) {
+  if (state.pending && state.pending.params.joinPaused === paused) {
     applyAfter = state.pending.applyAfter;
-    console.log(`pause_protocol = ${paused} is already proposed; applying it.`);
   } else {
-    const proposal = await settings.proposePaused(paused);
-    await proposal.built.sign();
-    await proposal.built.submit();
-    const proposeTx = proposal.built.txHash;
-    console.log(`Proposed pause_protocol = ${paused}.`);
-    console.log(`  tx: ${proposeTx}`);
-    await waitForTx(provider, proposeTx, address);
-    applyAfter = proposal.applyAfter;
+    const p = await settings.propose(next);
+    await send(`Proposed: joins ${paused ? "paused" : "open"}.`, p.built, provider, address);
+    applyAfter = p.applyAfter;
   }
-
-  console.log(`Waiting until ${new Date(applyAfter).toISOString()} to apply it…`);
+  console.log(`Waiting for the rule-change delay (until ${new Date(applyAfter).toISOString()})…`);
   await waitUntil(provider, applyAfter);
-
-  const apply = await settings.apply();
-  await apply.sign();
-  await apply.submit();
-  const applyTx = apply.txHash;
-  await waitForTx(provider, applyTx, address);
-  console.log(`Applied: pause_protocol = ${paused}.`);
-  console.log(`  tx: ${applyTx}`);
-}
-
-async function create(tokenName: string, lovelace: string): Promise<void> {
-  const { contract, wallet, provider } = await connect();
-
-  const address = await wallet.getChangeAddress();
-  const topped = await topupOnDevnet(provider, address, "10000"); // 10,000 ADA
-  if (topped) console.log(`Funded ${address.slice(0, 20)}… from the devnet faucet.`);
-
-  const built = await contract.createGiftCard(tokenName, { lovelace: BigInt(lovelace) });
-  await built.sign(); // the wallet signs
-  await built.submit();
-  const { txHash } = built;
-  await waitForTx(provider, txHash, address);
-
-  console.log(`Gift card "${tokenName}" created.`);
-  console.log(`  tx: ${txHash}`);
-  console.log("Redeem it with:");
-  console.log(`  npx tsx src/cli.ts redeem ${txHash}`);
-}
-
-async function redeem(createTxHash: string): Promise<void> {
-  const { contract, provider, wallet } = await connect();
-
-  const giftCardUtxo = await contract.getGiftCardUtxo(createTxHash);
-  if (giftCardUtxo === undefined) {
-    throw new Error(
-      `No gift-card UTxO (output with an inline datum) found in tx ${createTxHash}.`,
-    );
-  }
-
-  const built = await contract.redeemGiftCard(giftCardUtxo);
-  await built.sign();
-  await built.submit();
-  const { txHash } = built;
-  await waitForTx(provider, txHash, await wallet.getChangeAddress());
-
-  console.log("Gift card redeemed; assets released to your wallet.");
-  console.log(`  tx: ${txHash}`);
+  await send("Applied the rule change.", await settings.apply(), provider, address);
 }
 
 async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
-
+  const n = (i: number, what: string) => {
+    if (args[i] === undefined) throw new Error(`missing <${what}>`);
+    return BigInt(args[i]!);
+  };
   switch (command) {
     case undefined:
     case "status":
-      await printStatus();
-      break;
-    case "settings-init": {
-      const delay = Number(args[0] ?? "0");
-      if (!Number.isSafeInteger(delay) || delay < 0) {
-        throw new Error("usage: settings-init [applyDelayMs]");
-      }
-      await settingsInit(delay);
-      break;
-    }
-    case "pause":
-      await setPaused(true);
-      break;
-    case "unpause":
-      await setPaused(false);
-      break;
+      return status();
+    case "setup":
+      return setup(Number(args[0] ?? "0"));
     case "create":
-      if (args.length < 2) {
-        throw new Error("usage: create <tokenName> <lovelace>");
-      }
-      await create(args[0]!, args[1]!);
-      break;
-    case "redeem":
-      if (args.length < 1) {
-        throw new Error("usage: redeem <createTxHash>");
-      }
-      await redeem(args[0]!);
-      break;
+      return create();
+    case "join": {
+      const { basko, provider, wallet } = await connect();
+      const built = await basko!.join(n(0, "shares"));
+      await send(`Joined with ${args[0]} BASKO units.`, built, provider, await wallet.getChangeAddress());
+      return;
+    }
+    case "leave": {
+      const { basko, provider, wallet } = await connect();
+      const built = await basko!.leave(n(0, "shares"));
+      await send(`Left with ${args[0]} BASKO units: fair share of every coin returned.`, built, provider, await wallet.getChangeAddress());
+      return;
+    }
+    case "auction":
+      return openAuction(args[0] ?? "", n(1, "amount"));
+    case "take":
+      return take(n(0, "amount"));
+    case "compound": {
+      const { basko, provider, wallet } = await connect();
+      await send("Staking rewards folded back into the basket.", await basko!.compound(), provider, await wallet.getChangeAddress());
+      return;
+    }
+    case "delegate": {
+      const { basko, provider, wallet } = await connect();
+      if (!args[0]) throw new Error("missing <poolId>");
+      await send(`Basket stake delegated to ${args[0]}.`, await basko!.delegate(args[0]), provider, await wallet.getChangeAddress());
+      return;
+    }
+    case "pause-joins":
+      return setJoinPaused(true);
+    case "resume-joins":
+      return setJoinPaused(false);
     default:
       throw new Error(
-        `Unknown command "${command}". ` +
-          "Use: status | settings-init | pause | unpause | create | redeem",
+        `Unknown command "${command}". Use: status | setup | create | join | leave | auction | take | compound | delegate | pause-joins | resume-joins`,
       );
   }
 }
+
+void priceFor;
 
 main().catch((err) => {
   console.error(err instanceof Error ? err.message : err);

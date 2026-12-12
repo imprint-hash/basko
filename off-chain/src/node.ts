@@ -9,7 +9,7 @@ import {
   YaciProvider,
 } from "@meshsdk/core";
 
-import { GiftCardContract } from "./contract.js";
+import { BaskoContract, type SeedRef } from "./basko.js";
 import { chainTime, ProtocolSettings, type SettingsDeployment } from "./settings.js";
 
 // Node-only helpers: reading configuration from the environment, persisting the
@@ -34,9 +34,10 @@ export type ChainProvider = BlockfrostProvider | YaciProvider;
 
 export type ProviderConfig =
   | { kind: "yaci"; url: string; adminUrl?: string }
-  | { kind: "blockfrost"; projectId: string };
+  | { kind: "blockfrost"; projectId: string }
+  | { kind: "blockfrost-url"; url: string };
 
-export type GiftCardEnv = {
+export type BaskoEnv = {
   network: Network;
   networkId: 0 | 1;
   provider: ProviderConfig;
@@ -44,7 +45,7 @@ export type GiftCardEnv = {
 };
 
 export type EnvResult =
-  | { ok: true; env: GiftCardEnv }
+  | { ok: true; env: BaskoEnv }
   | { ok: false; missing: string[] };
 
 /**
@@ -79,10 +80,19 @@ export function loadEnv(
     const adminUrl = (process.env.YACI_ADMIN_URL ?? "").trim();
     provider = { kind: "yaci", url: indexerUrl, adminUrl: adminUrl || undefined };
   } else {
+    // A hosted Blockfrost-compatible API (e.g. a Demeter port) by URL, with
+    // its key in the URL, or a blockfrost.io project id.
+    const url = (process.env.BLOCKFROST_URL ?? "").trim();
     const projectId = process.env.BLOCKFROST_PROJECT_ID ?? "";
-    if (!projectId)
-      missing.push("BLOCKFROST_PROJECT_ID (or start a local devnet: INDEXER_URL)");
-    provider = { kind: "blockfrost", projectId };
+    if (url) {
+      provider = { kind: "blockfrost-url", url };
+    } else {
+      if (!projectId)
+        missing.push(
+          "BLOCKFROST_URL or BLOCKFROST_PROJECT_ID (or start a local devnet: INDEXER_URL)",
+        );
+      provider = { kind: "blockfrost", projectId };
+    }
   }
 
   // A signing wallet is needed in both modes.
@@ -108,6 +118,7 @@ export function createProvider(config: ProviderConfig): ChainProvider {
       ? new YaciProvider(config.url, config.adminUrl)
       : new YaciProvider(config.url);
   }
+  if (config.kind === "blockfrost-url") return new BlockfrostProvider(config.url);
   return new BlockfrostProvider(config.projectId);
 }
 
@@ -119,7 +130,7 @@ export function createProvider(config: ProviderConfig): ChainProvider {
  * the latest block's time and slot.
  */
 export async function resolveNetwork(
-  env: GiftCardEnv,
+  env: BaskoEnv,
   provider: ChainProvider,
 ): Promise<NetworkInput> {
   if (env.provider.kind !== "yaci") return env.network;
@@ -155,15 +166,18 @@ export async function resolveNetwork(
  * seed UTxO and a key hash), so committing it is safe; it is per network, and
  * a reset devnet needs a fresh `just settings-init`.
  */
-export const DEPLOYMENT_FILE = "settings.json";
+export const DEPLOYMENT_FILE = "basko.json";
 
-export function loadDeployment(path = DEPLOYMENT_FILE): SettingsDeployment | null {
+/** A launched Settings instance plus the seed of the basket bound to it. */
+export type BaskoDeployment = { settings: SettingsDeployment; seed?: SeedRef };
+
+export function loadDeployment(path = DEPLOYMENT_FILE): BaskoDeployment | null {
   if (!existsSync(path)) return null;
-  return JSON.parse(readFileSync(path, "utf-8")) as SettingsDeployment;
+  return JSON.parse(readFileSync(path, "utf-8")) as BaskoDeployment;
 }
 
 export function saveDeployment(
-  deployment: SettingsDeployment,
+  deployment: BaskoDeployment,
   path = DEPLOYMENT_FILE,
 ): void {
   writeFileSync(path, `${JSON.stringify(deployment, null, 2)}\n`);
@@ -173,7 +187,7 @@ export function saveDeployment(
  * Wire up a provider (Yaci devnet or Blockfrost, per the environment) and a
  * mnemonic-backed MeshWallet. The wallet is initialized and ready to use.
  */
-export async function createWalletFromEnv(env: GiftCardEnv): Promise<{
+export async function createWalletFromEnv(env: BaskoEnv): Promise<{
   wallet: MeshWallet;
   provider: ChainProvider;
 }> {
@@ -193,32 +207,34 @@ export async function createWalletFromEnv(env: GiftCardEnv): Promise<{
 }
 
 /**
- * Wire up the provider, the wallet, the Settings instance in `deployment`, and
- * a GiftCardContract gated by it. Backend convenience; a frontend constructs
- * ProtocolSettings / GiftCardContract directly with its own wallet.
+ * Wire up the provider, the wallet, the Settings instance and (once a seed is
+ * known) the Basko basket bound to it.
  */
-export async function createGiftCardContractFromEnv(options: {
-  env: GiftCardEnv;
-  deployment: SettingsDeployment;
+export async function createBaskoFromEnv(options: {
+  env: BaskoEnv;
+  deployment: BaskoDeployment;
+  seed?: SeedRef;
 }): Promise<{
-  contract: GiftCardContract;
+  basko: BaskoContract | null;
   settings: ProtocolSettings;
   wallet: MeshWallet;
   provider: ChainProvider;
+  network: NetworkInput;
 }> {
   const { env, deployment } = options;
   const { wallet, provider } = await createWalletFromEnv(env);
   const network = await resolveNetwork(env, provider);
-
-  const settings = new ProtocolSettings({ provider, wallet, network, deployment });
-  const contract = new GiftCardContract({
+  const settings = new ProtocolSettings({
     provider,
-    network,
     wallet,
-    settings: settings.ref,
+    network,
+    deployment: deployment.settings,
   });
-
-  return { contract, settings, wallet, provider };
+  const seed = options.seed ?? deployment.seed;
+  const basko = seed
+    ? new BaskoContract({ provider, network, wallet, settings: settings.ref, seed })
+    : null;
+  return { basko, settings, wallet, provider, network };
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -290,3 +306,4 @@ export async function topupOnDevnet(
   }
   return false;
 }
+export { chainTime as chainTimeOf } from "./settings.js";
