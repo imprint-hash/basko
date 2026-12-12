@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { config as loadDotenv } from "dotenv";
 import {
   BlockfrostProvider,
+  KoiosProvider,
   customNetwork,
   MeshWallet,
   type NetworkInput,
@@ -30,12 +31,13 @@ export type Network = keyof typeof NETWORK_IDS;
 //     id is needed, and the devnet's faucet (YACI_ADMIN_URL) can fund wallets.
 //   • INDEXER_URL absent → talk to a public provider (Blockfrost), which needs
 //     BLOCKFROST_PROJECT_ID.
-export type ChainProvider = BlockfrostProvider | YaciProvider;
+export type ChainProvider = BlockfrostProvider | YaciProvider | KoiosProvider;
 
 export type ProviderConfig =
   | { kind: "yaci"; url: string; adminUrl?: string }
   | { kind: "blockfrost"; projectId: string }
-  | { kind: "blockfrost-url"; url: string };
+  | { kind: "blockfrost-url"; url: string }
+  | { kind: "koios" };
 
 export type BaskoEnv = {
   network: Network;
@@ -84,7 +86,10 @@ export function loadEnv(
     // its key in the URL, or a blockfrost.io project id.
     const url = (process.env.BLOCKFROST_URL ?? "").trim();
     const projectId = process.env.BLOCKFROST_PROJECT_ID ?? "";
-    if (url) {
+    if (process.env.USE_KOIOS === "1") {
+      // Koios: a free public API, no key (preview / preprod / mainnet).
+      provider = { kind: "koios" };
+    } else if (url) {
       provider = { kind: "blockfrost-url", url };
     } else {
       if (!projectId)
@@ -119,6 +124,10 @@ export function createProvider(config: ProviderConfig): ChainProvider {
       : new YaciProvider(config.url);
   }
   if (config.kind === "blockfrost-url") return new BlockfrostProvider(config.url);
+  if (config.kind === "koios") {
+    const n = process.env.CARDANO_NETWORK === "mainnet" ? "api" : (process.env.CARDANO_NETWORK ?? "preview");
+    return new KoiosProvider(n as "preview", undefined as unknown as string);
+  }
   return new BlockfrostProvider(config.projectId);
 }
 

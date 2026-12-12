@@ -53,6 +53,16 @@ export const PROPOSE_TTL_MS = 180_000;
  * local clock can while the next block is pending.
  */
 export async function chainTime(fetcher: IFetcher): Promise<number> {
+  const f = fetcher as IFetcher & { fetchLatestBlock?: () => Promise<{ time: number | string }> };
+  if (typeof f.fetchLatestBlock === "function") {
+    try {
+      const b = await f.fetchLatestBlock();
+      const t = Number(b.time);
+      if (Number.isFinite(t) && t > 0) return t < 1e12 ? t * 1000 : t;
+    } catch {
+      // fall back to the Blockfrost-style path below
+    }
+  }
   const block = await fetcher.get("blocks/latest");
   return Number(block.time) * 1000;
 }
@@ -204,6 +214,9 @@ export async function launchSettings(
       nextApply: null,
     },
     applyAuth: { kind: "key", hash: authKeyHash },
+    // The basket params datum (and a pending proposal next to it) is larger
+    // than the library's 1.5 ADA default covers.
+    minUtxoLovelace: 5_000_000n,
     networkId: networkConfig(input.network).networkId === 1 ? 1 : 0,
   });
   const built = await builder.build(parts, { payer: input.wallet });

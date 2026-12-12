@@ -518,8 +518,8 @@ export class BaskoContract {
   /** The basket's staking rewards not yet withdrawn, in lovelace. */
   async pendingRewards(): Promise<bigint> {
     try {
-      const acct = await this.input.provider.get(`accounts/${this.rewardAddress}`);
-      return BigInt(acct?.withdrawable_amount ?? 0);
+      const info = await this.input.provider.fetchAccountInfo(this.rewardAddress);
+      return BigInt(info?.rewards ?? 0);
     } catch {
       return 0n;
     }
