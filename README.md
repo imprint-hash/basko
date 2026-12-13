@@ -8,6 +8,8 @@ One BASKO token holds a fair slice of a basket of coins (ADA, Bitcoin and dollar
 
 Built for the alwaystrue × IOG **Cardano DevX Hackathon 2026** (DeFi track), from a [cardano-init](https://github.com/input-output-hk/cardano-init) scaffold (`--contracts-library`, Aiken + MeshJS + Yaci DevKit).
 
+**Pitch deck:** [`pitch/Basko-pitch.pdf`](pitch/Basko-pitch.pdf) (source: `pitch/deck.html`).
+
 ## Team
 
 - **RAV3N** ([@imprint-hash](https://github.com/imprint-hash)): product, on-chain, off-chain and front end

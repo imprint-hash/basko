@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Basko pitch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  :root {
+    --bg: #0E1A15; --deep: #0A140F; --card: #13231C; --raised: #1A2E25;
+    --line: rgba(207,230,216,.12); --line2: rgba(207,230,216,.22);
+    --text: #EEF2EC; --t2: #A9B6AD; --t3: #8FA196;
+    --green: #3D9168; --gink: #7FCBA3; --gold: #D9A548; --usd: #4F86AD; --bad: #E07A68; --ok: #62C08F;
+    --display: "Familjen Grotesk", system-ui, sans-serif;
+    --body: "Public Sans", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1920px; height: 1080px; position: relative; overflow: hidden; padding: 110px 140px 90px; display: flex; flex-direction: column; gap: 36px; page-break-after: always; break-after: page;
+    background: radial-gradient(1200px 700px at 85% 0%, rgba(61,145,104,.16), transparent 60%), var(--bg); }
+  .slide::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 96px 96px; opacity: .25; mask-image: linear-gradient(180deg, transparent, #000 40%, transparent); }
+  .slide > * { position: relative; z-index: 1; }
+  .kicker { font: 500 22px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gink); }
+  h1, h2 { font-family: var(--display); margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+  h1 { font-size: 112px; line-height: 1; font-weight: 700; }
+  h2 { font-size: 72px; line-height: 1.05; font-weight: 700; max-width: 1500px; }
+  p { margin: 0; }
+  .lede { font-size: 32px; line-height: 1.45; color: var(--t2); max-width: 1300px; }
+  .gold { color: var(--gold); } .green { color: var(--gink); } .muted { color: var(--t3); }
+  .foot { position: absolute; left: 140px; right: 140px; bottom: 44px; display: flex; justify-content: space-between; font: 400 18px var(--mono); color: var(--t3); z-index: 1; }
+  .grid { display: grid; gap: 28px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--line2); border-radius: 22px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+  .card h3 { font: 700 36px/1.15 var(--display); margin: 0; }
+  .card p { font-size: 25px; line-height: 1.45; color: var(--t2); }
+  .big { font: 700 96px/1 var(--display); letter-spacing: -.03em; }
+  .num { font: 700 64px/1 var(--display); }
+  .tag { align-self: flex-start; font: 500 18px var(--mono); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line2); color: var(--t2); }
+  .tag.bad { color: var(--bad); border-color: rgba(224,122,104,.45); }
+  .tag.ok { color: var(--ok); border-color: rgba(98,192,143,.45); }
+  .row { display: flex; gap: 28px; align-items: center; }
+  table { border-collapse: collapse; width: 100%; font-size: 26px; }
+  td, th { padding: 18px 20px; border-bottom: 1px solid var(--line2); text-align: left; }
+  th { font: 500 18px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--t3); }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .flow { display: flex; align-items: stretch; gap: 18px; }
+  .flow .step { flex: 1; background: var(--card); border: 1px solid var(--line2); border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 8px; }
+  .flow .step b { font: 700 30px var(--display); }
+  .flow .step span { font-size: 22px; color: var(--t2); line-height: 1.4; }
+  .flow .arrow { align-self: center; font-size: 40px; color: var(--t3); }
+  .flow .step.hl { border-color: var(--gold); }
+  .bar { display: flex; height: 26px; border-radius: 999px; overflow: hidden; }
+  .bar span:nth-child(1) { background: var(--green); flex: 40; } .bar span:nth-child(2) { background: var(--gold); flex: 30; } .bar span:nth-child(3) { background: var(--usd); flex: 30; }
+  ul.clean { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; }
+  ul.clean li { font-size: 28px; line-height: 1.4; color: var(--t2); padding-left: 34px; position: relative; }
+  ul.clean li::before { content: ""; position: absolute; left: 0; top: 14px; width: 14px; height: 14px; border-radius: 4px; background: var(--gold); }
+  .mono { font-family: var(--mono); }
+  .basket { width: 420px; height: 420px; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Title -->
+<section class="slide" style="justify-content:center">
+  <div class="row" style="gap:80px;align-items:center">
+    <div style="flex:1;display:flex;flex-direction:column;gap:34px">
+      <p class="kicker">Cardano DevX Hackathon · DeFi</p>
+      <h1>Basko</h1>
+      <p style="font:600 54px/1.2 var(--display);max-width:1100px" data-punchline>Crypto for real life: one basket for rent, school fees and someday, that nobody can freeze.</p>
+      <p class="lede">A crypto index fund on Cardano. One BASKO token holds a fair slice of ADA, Bitcoin and dollars. Code holds the coins. Holders set the rules.</p>
+    </div>
+    <svg class="basket" viewBox="0 0 200 200" aria-hidden="true">
+      <ellipse cx="100" cy="176" rx="62" ry="8" fill="#000" opacity=".35"/>
+      <path d="M38 92 L52 160 Q100 176 148 160 L162 92 Z" fill="#2E7A55"/>
+      <g stroke="#1E5A3E" stroke-width="3"><path d="M62 96 L70 164"/><path d="M84 98 L88 168"/><path d="M106 98 L106 168"/><path d="M128 96 L124 166"/><path d="M148 94 L140 162"/></g>
+      <g stroke="#3D9168" stroke-width="5"><path d="M44 116 Q100 128 156 116"/><path d="M48 138 Q100 150 152 138"/></g>
+      <ellipse cx="100" cy="92" rx="64" ry="14" fill="#1A2E25" stroke="#D9A548" stroke-width="5"/>
+      <circle cx="78" cy="78" r="17" fill="#3D9168" stroke="#EEF2EC" stroke-width="3"/><text x="78" y="85" font-size="20" text-anchor="middle" fill="#EEF2EC" font-family="Public Sans" font-weight="700">₳</text>
+      <circle cx="106" cy="66" r="17" fill="#D9A548" stroke="#14110A" stroke-width="3"/><text x="106" y="73" font-size="20" text-anchor="middle" fill="#14110A" font-family="Public Sans" font-weight="700">₿</text>
+      <circle cx="130" cy="82" r="17" fill="#4F86AD" stroke="#EEF2EC" stroke-width="3"/><text x="130" y="89" font-size="20" text-anchor="middle" fill="#EEF2EC" font-family="Public Sans" font-weight="700">$</text>
+    </svg>
+  </div>
+  <div class="foot"><span>basko-theta.vercel.app</span><span>github.com/imprint-hash/basko</span></div>
+</section>
+
+<!-- 2 · Problem -->
+<section class="slide">
+  <p class="kicker">The problem</p>
+  <h2>People save in crypto for real things. They lose it in three ways.</h2>
+  <div class="grid g3" style="margin-top:20px">
+    <div class="card"><span class="tag bad">The company</span><h3>The app holding it goes under</h3><p>Celsius froze about <b class="gold">$12B</b> of customer money in 2022. FTX left a hole of about <b class="gold">$8B</b>. Savers waited years for part of it back.</p></div>
+    <div class="card"><span class="tag bad">The coin</span><h3>Everything is in one coin</h3><p>Most people buy one or two coins and never rebalance. When that coin falls, the school-fee money falls with it, and panic selling locks in the loss.</p></div>
+    <div class="card"><span class="tag bad">The fix that broke</span><h3>On-chain funds trust a price feed</h3><p>Index funds remove the company but rebalance using a price feed. Indexed Finance lost <b class="gold">$16M</b> in 2021 when an attacker pushed the prices it read.</p></div>
+  </div>
+  <p class="lede" style="margin-top:8px">The result: saving in crypto means trusting a company or doing it all yourself. Most people can't do either well.</p>
+  <div class="foot"><span>Basko</span><span>2</span></div>
+</section>
+
+<!-- 3 · Solution -->
+<section class="slide">
+  <p class="kicker">The solution</p>
+  <h2>One token. A whole basket. Held by code, ruled by its holders.</h2>
+  <div class="grid g2" style="margin-top:18px;align-items:start">
+    <div class="card" style="gap:26px">
+      <span class="tag">Basko Starter · live on Preprod</span>
+      <div class="bar"><span></span><span></span><span></span></div>
+      <table>
+        <tr><td><b style="color:var(--gink)">■</b> ADA</td><td class="n">40%</td><td class="muted">earns staking rewards</td></tr>
+        <tr><td><b class="gold">■</b> Bitcoin</td><td class="n">30%</td><td class="muted">test stand-in on Preprod</td></tr>
+        <tr><td><b style="color:var(--usd)">■</b> Dollars</td><td class="n">30%</td><td class="muted">test stand-in on Preprod</td></tr>
+      </table>
+    </div>
+    <ul class="clean">
+      <li><b style="color:var(--text)">Join in kind:</b> put in a slice of every coin, get BASKO.</li>
+      <li><b style="color:var(--text)">Leave in kind:</b> burn BASKO, get your exact slice of every coin back. No price to trust, no swap in between.</li>
+      <li><b style="color:var(--text)">It earns:</b> the ADA inside is staked, and rewards can only go back into the basket.</li>
+      <li><b style="color:var(--text)">It rebalances itself</b> through small, capped auctions. No price feed.</li>
+      <li><b style="color:var(--text)">Holders vote</b> on every rule change.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Basko</span><span>3</span></div>
+</section>
+
+<!-- 4 · Promises -->
+<section class="slide">
+  <p class="kicker">Enforced by the contract, not by us</p>
+  <h2>Four promises a saver can count on</h2>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><span class="tag ok">Nobody can freeze it</span><p>The coins sit in one Aiken contract. Leaving never reads the rules, so not even a pause can trap you.</p></div>
+    <div class="card"><span class="tag ok">Nobody can trick it</span><p>No price feed to fake. Each auction sells at most 5% of a coin, never more than 10% under the last real trade, with a pause between auctions.</p></div>
+    <div class="card"><span class="tag ok">Holders decide the rules</span><p>Rules live in IOG's Settings contract. Only a winning BASKO holder vote (IOG's DAO contracts) can propose a change, and it waits in public before it applies.</p></div>
+    <div class="card"><span class="tag ok">It pays its own way</span><p>The basket's ADA is staked. Rewards can only flow back into the basket, never out.</p></div>
+  </div>
+  <div class="foot"><span>Basko</span><span>4</span></div>
+</section>
+
+<!-- 5 · Rebalancing -->
+<section class="slide">
+  <p class="kicker">How it rebalances without a price feed</p>
+  <h2>Basko never asks anyone what a coin is worth. It lets buyers compete.</h2>
+  <div class="flow" style="margin-top:20px">
+    <div class="step"><b>1 · Drift</b><span>Bitcoin rises to 34% of the basket. The target is 30%.</span></div><span class="arrow">→</span>
+    <div class="step"><b>2 · Small offer</b><span>The rebalancer offers at most 5% of the basket's Bitcoin.</span></div><span class="arrow">→</span>
+    <div class="step"><b>3 · Price falls slowly</b><span>It starts 5% above the last real trade and falls step by step, never below a floor 10% under it.</span></div><span class="arrow">→</span>
+    <div class="step hl"><b>4 · First buyer wins</b><span>Traders compete. The price they pay becomes the new "last trade".</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card"><p class="muted mono" style="font-size:20px">REAL PREPROD AUCTION</p><p>A trader paid <b class="gold">about 4% above</b> the last price by buying early, so every holder gained.</p></div>
+    <div class="card"><p class="muted mono" style="font-size:20px">IF THE REBALANCER KEY IS STOLEN</p><p>The worst it can do is open a small, capped auction. It can't take a single coin.</p></div>
+    <div class="card"><p class="muted mono" style="font-size:20px">THE INDEXED FINANCE TRICK</p><p>Selling at half price is refused by the contract. Try it yourself in the web app's robbery lab.</p></div>
+  </div>
+  <div class="foot"><span>Basko</span><span>5</span></div>
+</section>
+
+<!-- 6 · Holder vote -->
+<section class="slide">
+  <p class="kicker">Holders decide · IOG contracts-library DAO + Settings</p>
+  <h2>No one key can change the rules. A real vote did.</h2>
+  <div class="flow" style="margin-top:14px">
+    <div class="step"><b>Stake</b><span>Holders lock BASKO in DAO positions</span></div><span class="arrow">→</span>
+    <div class="step"><b>Propose</b><span>The ballot is locked to the exact new rules</span></div><span class="arrow">→</span>
+    <div class="step"><b>Vote</b><span>Yes or no, weighted by stake</span></div><span class="arrow">→</span>
+    <div class="step"><b>Close</b><span>Yes wins → the same tx proposes the rule</span></div><span class="arrow">→</span>
+    <div class="step hl"><b>Wait, apply</b><span>In public. Leave first if you disagree.</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:8px">
+    <div class="card"><p class="muted mono" style="font-size:20px">ON PREPROD, 13 DEC</p><p style="font:600 40px/1.25 var(--display);color:var(--text)">"Cap auctions at 5% of a coin (was 10%)"</p><div class="row"><span class="num green">600</span><span class="muted" style="font-size:26px">yes</span><span class="num" style="color:var(--bad);margin-left:30px">200</span><span class="muted" style="font-size:26px">no</span></div></div>
+    <div class="card"><p class="muted mono" style="font-size:20px">HOW IT'S WIRED</p><p>Basko's Settings names one proposer: a small <span class="mono gold">basko_governor</span> script. It agrees only inside the transaction that closes a winning DAO poll. Each ballot option is a script locked to its exact rules, and the DAO's own config is frozen.</p></div>
+  </div>
+  <div class="foot"><span>Basko</span><span>6</span></div>
+</section>
+
+<!-- 7 · Proof -->
+<section class="slide">
+  <p class="kicker">Built and proven</p>
+  <h2>Live on Cardano Preprod, tested end to end</h2>
+  <div class="grid g4" style="margin-top:20px">
+    <div class="card"><span class="big gold">15</span><p>Preprod transactions for the live basket, from launch to a holder vote and a filled auction</p></div>
+    <div class="card"><span class="big gold">29</span><p>Aiken tests on the basket, governor and ballot scripts</p></div>
+    <div class="card"><span class="big gold">2</span><p>devnet end-to-end tests: the whole basket life, and a whole holder vote</p></div>
+    <div class="card"><span class="big gold">6/6</span><p>robbery attempts refused, live in the browser. The fair control move passes.</p></div>
+  </div>
+  <ul class="clean" style="margin-top:14px">
+    <li>Started from <b style="color:var(--text)">cardano-init</b> with <b style="color:var(--text)">contracts-library</b>: Settings for the rules, DAO for the votes. Aiken + MeshJS + Yaci DevKit.</li>
+    <li>Web app on Preprod: join and leave with any CIP-30 wallet, get test coins, try to rob the basket. <span class="mono green">just frontend</span></li>
+  </ul>
+  <div class="foot"><span>Basko</span><span>7</span></div>
+</section>
+
+<!-- 8 · Customers -->
+<section class="slide">
+  <p class="kicker">Who it's for</p>
+  <h2>Everyday savers, reached through the apps they already use</h2>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="border-color:var(--gold)"><span class="tag" style="color:var(--gold);border-color:var(--gold)">Main channel</span><h3>Wallets and fintech apps</h3><p>A "Baskets" tab: they offer index funds to their users without holding customer money or running a fund. They earn a share of the fee.</p></div>
+    <div class="card"><h3>People paid in crypto</h3><p>Freelancers and remote workers drop part of each payment into a balanced basket that earns, instead of one volatile coin.</p></div>
+    <div class="card"><h3>DAO and project treasuries</h3><p>Diversify without trusting one signer, and let token holders vote on the mix.</p></div>
+    <div class="card"><h3>Basket creators and gifts</h3><p>Creators design baskets ("Cardano DeFi", "Savings 60/40") and earn a share. Families gift a basket, not a coin.</p></div>
+  </div>
+  <div class="foot"><span>Basko</span><span>8</span></div>
+</section>
+
+<!-- 9 · Business model -->
+<section class="slide">
+  <p class="kicker">Business model</p>
+  <h2>A small yearly fee, shared with the apps that bring savers</h2>
+  <div class="grid g2" style="margin-top:14px;align-items:start">
+    <div class="card" style="gap:22px">
+      <p style="font:600 34px/1.3 var(--display);color:var(--text)">≈0.5% a year on money in baskets</p>
+      <p>Split between Basko, the partner app that brought the saver, and the basket's creator.</p>
+      <p>Staking does the heavy lifting: 40% in ADA earning ~2.5% adds <b class="green">~1% a year</b> to the whole basket, more than the fee. Savers keep the difference.</p>
+      <p>Costs stay low: no custody, no price-feed fees, no fund admin. The contract is the fund.</p>
+    </div>
+    <div class="card">
+      <p class="muted mono" style="font-size:20px">ILLUSTRATION · BASKO'S SHARE AT 0.25%</p>
+      <table>
+        <thead><tr><th>Money in baskets</th><th class="n">Total fees</th><th class="n">Basko keeps</th></tr></thead>
+        <tr><td>$10M</td><td class="n">$50k</td><td class="n">$25k</td></tr>
+        <tr><td>$100M</td><td class="n">$500k</td><td class="n">$250k</td></tr>
+        <tr><td>$1B</td><td class="n">$5M</td><td class="n gold"><b>$2.5M</b></td></tr>
+      </table>
+      <p style="font-size:22px">Partners and creators share the other half. Running costs: hosting and audits, not staff for custody.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Basko</span><span>9</span></div>
+</section>
+
+<!-- 10 · Roadmap -->
+<section class="slide">
+  <p class="kicker">What's next</p>
+  <h2>From Preprod to people's pockets</h2>
+  <div class="flow" style="margin-top:18px">
+    <div class="step hl"><b>Now</b><span>Live on Preprod: basket, auctions, staking, holder vote, robbery lab</span></div><span class="arrow">→</span>
+    <div class="step"><b>Next</b><span>Voting in the web app · security audit · batching for many joins per block</span></div><span class="arrow">→</span>
+    <div class="step"><b>Mainnet</b><span>Real assets (wrapped BTC, a Cardano stablecoin) · first wallet partner · basket creators</span></div><span class="arrow">→</span>
+    <div class="step"><b>Later</b><span>An AI rebalancer that writes its reason on chain and can't loosen its own limits</span></div>
+  </div>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:20px">
+    <p style="font:700 64px/1.1 var(--display);max-width:1500px" data-punchline-end>Crypto for real life: one basket for rent, school fees and someday, that nobody can freeze.</p>
+    <p class="lede mono" style="font-size:26px">basko-theta.vercel.app · github.com/imprint-hash/basko · Team RAV3N</p>
+  </div>
+  <div class="foot"><span>Unaudited · test network only</span><span>10</span></div>
+</section>
+
+<script data-only>
+  // Preview one slide: deck.html#3
+  const n = parseInt(location.hash.slice(1));
+  if (n) document.querySelectorAll(".slide").forEach((el, i) => { if (i + 1 !== n) el.style.display = "none"; });
+</script>
+</body>
+</html>
