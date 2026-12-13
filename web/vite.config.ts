@@ -7,6 +7,13 @@ import { nodePolyfills } from "vite-plugin-node-polyfills";
 const require = createRequire(import.meta.url);
 const shim = (n: string) => require.resolve(`vite-plugin-node-polyfills/shims/${n}`);
 
+const koiosProxy = Object.fromEntries(
+  ["preprod", "preview"].map((n) => [
+    `/koios/${n}`,
+    { target: `https://${n}.koios.rest`, changeOrigin: true, rewrite: (p: string) => p.replace(`/koios/${n}`, "") },
+  ]),
+);
+
 export default defineConfig({
   plugins: [nodePolyfills({ include: ["buffer", "process", "util", "stream", "crypto"] })],
   resolve: {
@@ -28,5 +35,9 @@ export default defineConfig({
   },
   build: { target: "es2022", chunkSizeWarningLimit: 8000 },
   optimizeDeps: { esbuildOptions: { target: "es2022" } },
-  server: { port: 5173 },
+  // The public Koios API leaves Access-Control-Allow-Origin off its POST
+  // answers, so browsers drop them. The app calls /koios/<network>/... on its
+  // own origin and this proxy (or vercel.json when hosted) forwards it.
+  server: { port: 5173, proxy: koiosProxy },
+  preview: { port: 4173, proxy: koiosProxy },
 });

@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/koios/preprod/:path*", "destination": "https://preprod.koios.rest/:path*" },
+    { "source": "/koios/preview/:path*", "destination": "https://preview.koios.rest/:path*" }
+  ]
+}

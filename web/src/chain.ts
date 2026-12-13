@@ -40,7 +40,37 @@ export function makeProvider(network: Deployment["network"]) {
   const key = (env.VITE_BLOCKFROST_PROJECT_ID as string | undefined)?.trim();
   if (url) return new BlockfrostProvider(url);
   if (key) return new BlockfrostProvider(key);
-  return new KoiosProvider(network, undefined as unknown as string);
+  const koios = new KoiosProvider(network, undefined as unknown as string);
+  // Mesh's Koios provider turns every failure into "no UTxOs". Retry busy
+  // responses and surface real errors so the page can say what went wrong.
+  const k = koios as unknown as {
+    _axiosInstance: {
+      post(p: string, b: unknown): Promise<{ data: unknown; status: number }>;
+      defaults: { baseURL?: string };
+    };
+    toUTxO(u: unknown, a: string): unknown;
+  };
+  // Same-origin path, forwarded to Koios by the dev/preview server or vercel.json.
+  k._axiosInstance.defaults.baseURL = `${location.origin}/koios/${network}/api/v1`;
+  koios.fetchAddressUTxOs = (async (address: string, asset?: string) => {
+    let last: unknown;
+    for (let i = 0; i < 4; i++) {
+      try {
+        const { data, status } = await k._axiosInstance.post("address_info", { _addresses: [address] });
+        if (status !== 200) throw new Error(`Koios answered ${status}`);
+        const utxos = (data as { utxo_set: unknown[] }[]).flatMap((x) => x.utxo_set).map((u) => k.toUTxO(u, address)) as never[];
+        return asset === undefined
+          ? utxos
+          : utxos.filter((u: { output: { amount: { unit: string }[] } }) => u.output.amount.some((a) => a.unit === asset));
+      } catch (e) {
+        last = e;
+        await new Promise((r) => setTimeout(r, 800 * (i + 1)));
+      }
+    }
+    const err = last as { message?: string; response?: { status?: number } };
+    throw new Error(`Chain lookup failed (${err?.response?.status ?? "network"}): ${err?.message ?? String(last)}`);
+  }) as typeof koios.fetchAddressUTxOs;
+  return koios;
 }
 
 export type Chain = ReturnType<typeof makeChain>;
