@@ -12,7 +12,7 @@ Built for the alwaystrue × IOG **Cardano DevX Hackathon 2026** (DeFi track), fr
 
 ## Team
 
-- **RAV3N** ([@imprint-hash](https://github.com/imprint-hash)): product, on-chain, off-chain and front end
+- **IMPRINT** ([@imprint-hash](https://github.com/imprint-hash)): product, on-chain, off-chain and front end
 
 ## The problem
 
