@@ -74,8 +74,13 @@ export async function chainTime(fetcher: IFetcher): Promise<number> {
  */
 export type SettingsDeployment = {
   seedUtxo: { txHash: string; outputIndex: number };
-  /** Payment key hash allowed to propose and apply changes. */
+  /** Payment key hash allowed to apply changes (and to propose them, unless `proposeScript`). */
   authKeyHash: string;
+  /**
+   * When set, only this script may propose changes (withdraw-0): the
+   * `basko_governor`, so a rule change needs a winning BASKO holder vote.
+   */
+  proposeScript?: string;
   /** Minimum ms between a proposal's validity window and its apply. */
   applyDelay: number;
 };
@@ -91,7 +96,9 @@ export function settingsParams(deployment: SettingsDeployment): SettingsParams {
   const auth = { kind: "key", hash: deployment.authKeyHash } as const;
   return {
     seedUtxo: deployment.seedUtxo,
-    proposeAuth: auth,
+    proposeAuth: deployment.proposeScript
+      ? { kind: "script", hash: deployment.proposeScript }
+      : auth,
     applyAuth: auth,
     applyDelay: deployment.applyDelay,
     settingsTokenName: SETTINGS_TOKEN_NAME,
@@ -191,10 +198,20 @@ export type SettingsInput = {
  * deployment to persist once it is submitted.
  */
 export async function launchSettings(
-  input: SettingsInput & { applyDelay?: number; params: BasketParams },
+  input: SettingsInput & {
+    applyDelay?: number;
+    params: BasketParams;
+    /** Only this script may propose changes (see `SettingsDeployment.proposeScript`). */
+    proposeScript?: string;
+    /** UTxOs to leave unspent (e.g. a seed kept for a later launch). */
+    keep?: { txHash: string; outputIndex: number }[];
+  },
 ): Promise<{ built: BuiltTx; deployment: SettingsDeployment }> {
   const builder = new TxBuilder({ network: input.network, provider: input.provider });
-  const { utxos, changeAddress } = await builder.readPayer(input.wallet);
+  const { utxos: all, changeAddress } = await builder.readPayer(input.wallet);
+  const kept = (u: { txHash: string; outputIndex: number }) =>
+    (input.keep ?? []).some((k) => k.txHash === u.txHash && k.outputIndex === u.outputIndex);
+  const utxos = all.filter((u) => !kept(u));
   const seed = utxos[0];
   if (seed === undefined) throw new Error("No UTxOs found in wallet");
 
@@ -203,6 +220,7 @@ export async function launchSettings(
     seedUtxo: { txHash: seed.txHash, outputIndex: seed.outputIndex },
     authKeyHash,
     applyDelay: input.applyDelay ?? 0,
+    ...(input.proposeScript ? { proposeScript: input.proposeScript } : {}),
   };
 
   const parts = launchParts({
@@ -219,7 +237,10 @@ export async function launchSettings(
     minUtxoLovelace: 5_000_000n,
     networkId: networkConfig(input.network).networkId === 1 ? 1 : 0,
   });
-  const built = await builder.build(parts, { payer: input.wallet });
+  const built = input.keep?.length
+    ? await builder.build(parts, { payer: { changeAddress, utxos } })
+    : await builder.build(parts, { payer: input.wallet });
+  if (input.keep?.length) await built.sign({ signers: input.wallet as never });
   return { built, deployment };
 }
 
@@ -227,7 +248,7 @@ export async function launchSettings(
 export class ProtocolSettings {
   readonly ref: SettingsRef;
   private readonly input: SettingsInput;
-  private readonly deployment: SettingsDeployment;
+  readonly deployment: SettingsDeployment;
   private readonly builder: TxBuilder;
 
   constructor(input: SettingsInput & { deployment: SettingsDeployment }) {
@@ -263,6 +284,9 @@ export class ProtocolSettings {
     params: BasketParams,
     now?: number,
   ): Promise<{ built: BuiltTx; applyAfter: number }> {
+    if (this.deployment.proposeScript) {
+      throw new Error("Rule changes on this basket need a BASKO holder vote (see ./governance.ts).");
+    }
     const validFrom = now ?? (await chainTime(this.input.provider));
     const { utxo, datum } = await this.fetch();
     const timing = {
