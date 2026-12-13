@@ -4,6 +4,8 @@
 
 One BASKO token holds a fair slice of a basket of coins (ADA, Bitcoin and dollars on Preprod, as test stand-ins). The ADA inside earns staking rewards. No company holds the coins: one Aiken validator does, and its rules live in IOG's [contracts-library](https://github.com/input-output-hk/contracts-library) **Settings** contract, where every change waits in public before it applies.
 
+**Try it live: https://basko-theta.vercel.app** (Preprod, works with Lace, Eternl or any CIP-30 wallet).
+
 Built for the alwaystrue × IOG **Cardano DevX Hackathon 2026** (DeFi track), from a [cardano-init](https://github.com/input-output-hk/cardano-init) scaffold (`--contracts-library`, Aiken + MeshJS + Yaci DevKit).
 
 ## Team
