@@ -166,3 +166,17 @@ input[type=number]:focus { outline: 2px solid var(--gold); outline-offset: 1px; 
 .arrow { color: var(--text-3); font-size: 18px; }
 .exit { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ok); border: 1px dashed rgba(98,192,143,.5); border-radius: 12px; padding: 8px 12px; }
 .key { margin: 0; font-size: 13px; color: var(--text-2); }
+
+/* Basket + rules: stacked full width; the rules lay out in two columns. */
+.stack { display: grid; gap: 20px; }
+#basket-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 18px 32px; align-items: start; }
+#basket-card > .table-wrap { grid-column: 2; grid-row: 1 / span 3; }
+#basket-card > .pills { grid-column: 1; }
+@media (min-width: 861px) {
+  #rules-viz { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
+  #rules-viz > div:nth-child(1), #rules-viz > div:nth-child(4), #rules-viz > p.key { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  #basket-card { grid-template-columns: 1fr; }
+  #basket-card > .table-wrap, #basket-card > .pills { grid-column: auto; grid-row: auto; }
+}
