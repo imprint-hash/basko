@@ -21,6 +21,8 @@ export type Deployment = {
   testPolicy: string;
   /** A funded public address used as the payer for read-only builds (the attack lab). */
   labPayer: string;
+  /** The rebalancer's wallet address (its key is the one named in the rules). */
+  rebalancerAddress?: string;
   pool?: string;
   proof?: ProofTx[];
 };

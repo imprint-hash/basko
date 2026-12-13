@@ -25,3 +25,6 @@ off-chain/.env
 Thumbs.db
 devnet/logs/
 on-chain/plutus.json
+devnet/.yaci-devnet.log
+devnet/yaci-cli.history
+blueprint/plutus.json

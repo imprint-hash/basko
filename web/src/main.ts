@@ -166,7 +166,7 @@ function renderRules() {
         <div class="fact"><b>${Number(p.cooldownMs) / 1000}s</b><span>pause between auctions</span></div>
       </div></div>
     <div><h4>Changing a rule</h4>${flow}</div>
-    <p class="key">Rebalancer key ${short(p.rebalancer)} · the only key that may open auctions</p>`;
+    <p class="key">Who can rebalance: one named key that can only start capped auctions. It can't take any coins. <a href="${explorer(dep.network, "address", dep.rebalancerAddress ?? dep.labPayer)}" target="_blank" rel="noopener">View it on chain ↗</a></p>`;
 }
 
 // ---------------------------------------------------------------- join / leave

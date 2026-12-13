@@ -48,5 +48,6 @@
       "label": "Trader fills it, above the last market price",
       "tx": "8e3cbab25f07b5e173b84dfc753619ddacd3e6ec9f48547ca509718ec807798c"
     }
-  ]
+  ],
+  "rebalancerAddress": "addr_test1qz92gjujksczumlyxgl39vmkxpkkdl4kagd9cux8t4yrmuardnf4s8ztrpxcrgwd9terdedl77f0r95qwusenqp98pxquwqv3m"
 }
