@@ -25,6 +25,8 @@ export type Deployment = {
   rebalancerAddress?: string;
   pool?: string;
   proof?: ProofTx[];
+  /** The last BASKO holder vote, for the rules card. */
+  vote?: { question: string; yes: string; no: string; closeTx: string };
 };
 
 export type Cip30 = {

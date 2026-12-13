@@ -328,10 +328,12 @@ export class BaskoDao {
     position: Position,
     rules: BasketParams,
     now: number,
+    /** How far ahead the proposal starts (its create tx must land before). */
+    startInMs = 60_000,
   ): Promise<{ built: BuiltTx; poll: Omit<Poll, "utxo">; position: StakePositionDatum }> {
     const { yes, no } = this.options(rules);
     const id = nftNameFromRef(position.utxo.input);
-    const startTime = slotStart(this.builder, now + 60_000);
+    const startTime = slotStart(this.builder, now + startInMs);
     const s = this.daoSettings();
     const staked = stakedOf(position.utxo, this.input.basko.shareUnit);
     const stakeDatum: StakePositionDatum = {

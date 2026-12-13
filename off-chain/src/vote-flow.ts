@@ -126,7 +126,7 @@ export function connectGoverned(ctx: Ctx, dep: GovernedDeployment) {
 export async function runVote(
   ctx: Ctx,
   dep: GovernedDeployment,
-  o: { rules: BasketParams; yesShares: bigint; noShares: bigint; creatorShares?: bigint; applyNow?: boolean },
+  o: { rules: BasketParams; yesShares: bigint; noShares: bigint; creatorShares?: bigint; applyNow?: boolean; startInMs?: number },
 ): Promise<{ txs: Record<string, string>; winner: "yes" | "no"; tally: bigint[] }> {
   const { provider } = ctx;
   const { settings, dao } = connectGoverned(ctx, dep);
@@ -157,7 +157,7 @@ export async function runVote(
   txs.registerOptions = await send(ctx, "Ballot options registered", await dao.register([yes, no]));
 
   // Propose.
-  const created = await dao.propose(c, o.rules, await now());
+  const created = await dao.propose(c, o.rules, await now(), o.startInMs);
   txs.propose = await send(ctx, "Proposal created", created.built);
   const pollUnit = dao.pollUnit(created.poll.id);
   let poll: Poll = { ...created.poll, utxo: await must(findByUnit(provider, dao.proposalAddress, pollUnit), "proposal") };

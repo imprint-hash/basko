@@ -24,7 +24,8 @@ The validator never reads a price feed.
 | Holder | Joins (mints BASKO by depositing in kind) and leaves (burns BASKO and withdraws in kind). |
 | Rebalancer | The key named in the rules. Opens auctions and chooses the stake pool. Cannot move value out. |
 | Filler | Anyone. Fills part of an open auction at the current rate. |
-| Rules owner | The key that owns the Settings instance. Proposes and applies rule changes, each only after `apply_delay`. |
+| BASKO holders | Stake BASKO in contracts-library DAO positions and vote. A winning "yes" is the only way to propose a rule change. |
+| Apply key | Applies a voted change after `apply_delay`. Cannot propose, so cannot choose what changes. |
 
 ## Assets
 
@@ -127,7 +128,7 @@ else (deregistration and so on) fails.
 | Take | basket UTxO, filler | basket UTxO, filler | | validity inside the auction window |
 | Compound | basket UTxO | basket UTxO (+ reward) | | withdrawal of `reward` |
 | Delegate | | | | stake registration + delegation, rebalancer signs |
-| Change rules | Settings UTxO | Settings UTxO | | contracts-library propose, then apply after `apply_delay` |
+| Change rules | proposal UTxO, Settings UTxO | Settings UTxO (new rules pending) | −proposal NFT | DAO `EndProposal` + Settings `Propose` in one tx: withdraw-0 of the winning option and of `basko_governor`; DAO Settings as reference input. Apply after `apply_delay` |
 
 ## Invariants
 
@@ -146,6 +147,40 @@ else (deregistration and so on) fails.
    the basket.
 8. **Visible rule changes:** a new rules value applies only after
    `apply_delay` from its proposal.
+9. **Holders decide:** a rules value can only be proposed in the transaction
+   that closes a DAO poll whose winning option is that exact value. A "no"
+   win (or no winner) leaves Settings untouched.
+
+## Governance: validators `basko_governor` and `basko_vote_option`
+
+Built on the contracts-library DAO (stake positions, proposals, votes) and
+Settings. See `on-chain/validators/governance.ak`.
+
+- **Basko Settings** is launched with `propose_auth = Script(basko_governor)`
+  and `apply_auth = Key(apply key)`.
+- **DAO Settings** (a second Settings instance) holds `DaoSettings`:
+  thresholds, phase lengths and the DAO stake / proposal / vote validator
+  hashes. Its `propose_auth` is the native script `any []`, which nobody can
+  satisfy, so the DAO's config is frozen and no one can swap in a fake
+  proposal validator.
+- **`basko_governor(dao_settings_policy, name)`**, withdraw: reads `DaoSettings`
+  from the DAO Settings reference input; requires exactly one input at the
+  proposal validator holding its NFT, spent with `EndProposal { winner:
+  Some(h) }`, and a withdrawal from `Script(h)` in the same transaction.
+  Publish: registration only.
+- **`basko_vote_option(proposal_policy, settings_policy, name, new_rules)`**,
+  withdraw: `am_i_the_winner` (the library's check that this script is the
+  declared winner of the one proposal being closed) and
+  - `Some(rules)` ("yes"): the one output holding the Settings NFT has
+    `next == Some(rules)`;
+  - `None` ("no"): no input holds the Settings NFT.
+  Publish: registration only.
+- A poll's `results` are `[yes, no]` option hashes, so the rules on the ballot
+  are fixed when the proposal is created.
+- Lifecycle: open position → create proposal (the creator's stake backs the
+  draft; the creator cannot vote on its own proposal) → accept → vote (before
+  `voting_end`) → end voting → tally (before `tally_end`) → close + propose →
+  apply after `apply_delay`.
 
 ## Known limits
 
@@ -155,6 +190,10 @@ else (deregistration and so on) fails.
 - One basket UTxO means one transaction per block touching it (contention).
   Batching is future work.
 - The rebalancer key is trusted for timing and direction (not for value: it
-  can't move funds out). Holder voting through the contracts-library DAO is on
-  the roadmap.
+  can't move funds out). Holders can replace it by vote.
+- The apply key can delay applying a voted change, or close Settings (which
+  stops joins and auctions but never leaving, see invariant 4). It cannot
+  choose rules.
+- Voters should check that each ballot option is a `basko_vote_option` for the
+  rules described; the governor accepts any winning effect of this DAO.
 - Unaudited.

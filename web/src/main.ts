@@ -151,10 +151,12 @@ function renderRules() {
   // 4. How a rule change happens
   const pend = rules.pending;
   const left = pend ? Math.max(0, pend.applyAfter - Date.now()) : 0;
-  const flow = `<div class="flow" aria-label="Rule change: propose, wait ${delay}, apply">
-      <div class="step ${pend && left > 0 ? "" : ""}"><b>Propose</b><span>in public, on chain</span></div><span class="arrow" aria-hidden="true">→</span>
+  const v = dep.vote;
+  const flow = `<div class="flow" aria-label="Rule change: holders vote, wait ${delay}, apply">
+      <div class="step ${pend ? "" : ""}"><b>Holders vote</b><span>stake BASKO, yes or no</span></div><span class="arrow" aria-hidden="true">→</span>
       <div class="step wait ${pend && left > 0 ? "now" : ""}"><b>Wait ${delay}</b><span>${pend && left > 0 ? `${Math.ceil(left / 1000)}s left` : "everyone sees it"}</span></div><span class="arrow" aria-hidden="true">→</span>
       <div class="step ${pend && left === 0 ? "now" : ""}"><b>Apply</b><span>only after the wait</span></div></div>
+    ${v ? `<p class="sub vote-last">Last vote: “${v.question}” · <b>Yes ${v.yes}</b> / No ${v.no} BASKO · <a href="${explorer(dep.network, "transaction", v.closeTx)}" target="_blank" rel="noopener">passed on chain ↗</a></p>` : ""}
     <div class="exit">↳ At any step, holders who disagree can leave with their full share.</div>`;
 
   $("rules-viz").innerHTML = `
@@ -307,7 +309,7 @@ const WHY: Record<AttackName, string> = {
   "overdraw-on-leave": "The contract checks every coin you take against your share of all BASKO.",
   "stranger-opens-auction": "Only the rebalancer key written in the rules can start an auction.",
   "fake-price-auction": "Auction prices can't drop more than 10% below the last real trade. A faked price is how Indexed Finance lost $16M.",
-  "oversized-auction": "One auction may sell at most 10% of a coin, so a bad call can only cost a little.",
+  "oversized-auction": "One auction may sell at most 5% of a coin (holders voted it down from 10%), so a bad call can only cost a little.",
   "drain-basket": "\"Compound\" may only add staking rewards. Nothing is allowed to leave.",
   "underpay-auction": "Whoever fills an auction must pay its current price, in full.",
   "control-honest-auction": "A fair auction by the real rebalancer, inside every limit. This one should go through.",

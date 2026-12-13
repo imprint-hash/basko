@@ -1,15 +1,16 @@
 {
   "settings": {
     "seedUtxo": {
-      "txHash": "bea529197c535c4d7127e8231158e6810c1a156323eb5d06a447f519572c2c9b",
-      "outputIndex": 0
+      "txHash": "d2e441a82c95422686229ce0201e19a2c1ca71752f23f692106467dae3912e18",
+      "outputIndex": 2
     },
     "authKeyHash": "8aa44b92b4302e6fe4323f12b376306d66feb6ea1a5c70c75d483df3",
-    "applyDelay": 120000
+    "applyDelay": 120000,
+    "proposeScript": "cd16f627a3e54c9208b5817479ec8a5881b9fc32d9c019427af164b3"
   },
   "testPolicy": "d441227553a0f1a965fee7d60a0f724b368dd1bddbc208730fccebcf",
   "seed": {
-    "txHash": "78ed7d338c33c61f085dfaae079e8fc6d98d94eb62653ea5ecec49a6b137ed9e",
+    "txHash": "d2e441a82c95422686229ce0201e19a2c1ca71752f23f692106467dae3912e18",
     "outputIndex": 1
   },
   "network": "preprod",
@@ -17,37 +18,127 @@
   "pool": "pool1wn6a6f23ctq06udwhw27ravdpd6zcr7jlut3yez0wzdackz3222",
   "proof": [
     {
-      "label": "Mint test stand-ins (tBTC, tUSD)",
-      "tx": "bea529197c535c4d7127e8231158e6810c1a156323eb5d06a447f519572c2c9b"
-    },
-    {
-      "label": "Launch the rules in IOG's Settings contract",
-      "tx": "78ed7d338c33c61f085dfaae079e8fc6d98d94eb62653ea5ecec49a6b137ed9e"
+      "label": "Launch the rules in IOG's Settings contract (only a holder vote may propose)",
+      "tx": "c86f7d62d5d2346a2d7c7352553050fee2a6f703568d3074b1bcdc658d878c2b"
     },
     {
       "label": "Create Basko Starter (40/30/30, 1,000 BASKO)",
-      "tx": "a590097987236c0ab0dace1aa07330389cb116d916ba9cdca697918df0e64bba"
+      "tx": "0022cb256f280a6267173b161ba9fca1853b343811fc5fd32e7c8556d779a8a2"
     },
     {
-      "label": "Join: +100 BASKO, paid in kind",
-      "tx": "e3e856bbc0817a9bede243c5b894ec9d1adec397af7b4ca4f4206b90ede7b91e"
+      "label": "Launch the DAO's frozen config (IOG's DAO contracts)",
+      "tx": "954d9d71708a930cf6552dd11fb88c7b5db663cb9ca6ccd8e05123c3d0bb0d6f"
     },
     {
-      "label": "Leave: \u221250 BASKO, fair slice of every coin back",
-      "tx": "1ad32f0c1b7da1968edbe6851bab3c68c5bc313bf07d97ff0640907cfa4cd63e"
+      "label": "Holders stake BASKO to vote: 600 and 200",
+      "tx": "a5a7e60032425b58e314e78acc7134af598d8b6b4350cb6edfce41a01b9efce0"
+    },
+    {
+      "label": "Proposal: cap auctions at 5% of a coin",
+      "tx": "cdc61d3bddf22b29e87e7870f9ef1614b05f91cc22775cf6fdd86abe0a3ae593"
+    },
+    {
+      "label": "Vote yes (600 BASKO)",
+      "tx": "e9cbf52f207519096116e618ad00e1eb0c52339d6bd2a3439b0973f7655244fc"
+    },
+    {
+      "label": "Vote no (200 BASKO)",
+      "tx": "df17c5094e2adcf9031d7325b507e2b20b0de6be0d9a5dba7dde552b4f4023b7"
+    },
+    {
+      "label": "Votes counted",
+      "tx": "901494e18f605ce885cd515b8e08436bc4788e129d76ddfbdacb153df622ef4b"
+    },
+    {
+      "label": "Yes wins: the same tx proposes the new rule",
+      "tx": "feda725202e14b843ef33f52efe6d1fb18df5a4ca87d7a8de0b75f180ec6933b"
+    },
+    {
+      "label": "After the public wait, the rule applies",
+      "tx": "4616ef68beff6de3fe9563a5dd84404293109f47e399af5a443fe7410df71308"
     },
     {
       "label": "Stake the basket's ADA with a pool",
-      "tx": "7cad64e062df5b7ed21c9a95fef042b732a45bf644bcc9d8b9bab97c00121c70"
+      "tx": "2935b4edd291f4b9aa22324e8b17f2c6948d07a3e266f2eb684e37a8cb64e46a"
     },
     {
-      "label": "Rebalancer opens a capped auction",
-      "tx": "7d8c0a3a3efa906c53d69f8e67621ad93d3ae82e792e88c4d27d7f7c168da5aa"
+      "label": "Join: +100 BASKO, paid in kind",
+      "tx": "2226c4ab2fe622c9e0eaa49a4c6821373e07ddd723d3eb11396d3842a12fccb6"
     },
     {
-      "label": "Trader fills it, above the last market price",
-      "tx": "8e3cbab25f07b5e173b84dfc753619ddacd3e6ec9f48547ca509718ec807798c"
+      "label": "Leave: \u221250 BASKO, fair slice of every coin back",
+      "tx": "ee95b0b1aec63af75bba81ff50ca44bfd8bf8a67f3754477c5332671bf4b4574"
+    },
+    {
+      "label": "Rebalancer opens a 5%-capped auction",
+      "tx": "8b1a2bc69c97d6e7365756f72ade7a0a80812395b41fb0027c001d5622e92f83"
+    },
+    {
+      "label": "Trader fills it",
+      "tx": "66cfccbed0d5487bb4e06ad686f3c2c795481fe51f6e57dd1f7881c02b0f7e17"
     }
   ],
-  "rebalancerAddress": "addr_test1qz92gjujksczumlyxgl39vmkxpkkdl4kagd9cux8t4yrmuardnf4s8ztrpxcrgwd9terdedl77f0r95qwusenqp98pxquwqv3m"
+  "rebalancerAddress": "addr_test1qz92gjujksczumlyxgl39vmkxpkkdl4kagd9cux8t4yrmuardnf4s8ztrpxcrgwd9terdedl77f0r95qwusenqp98pxquwqv3m",
+  "dao": {
+    "seedUtxo": {
+      "txHash": "d2e441a82c95422686229ce0201e19a2c1ca71752f23f692106467dae3912e18",
+      "outputIndex": 0
+    },
+    "applyKeyHash": "8aa44b92b4302e6fe4323f12b376306d66feb6ea1a5c70c75d483df3",
+    "thresholds": {
+      "create": "1000000",
+      "cosign": "1",
+      "accept": "0",
+      "vote": "1",
+      "execute": "300000000"
+    },
+    "timings": {
+      "draftLength": 300000,
+      "votingLength": 420000,
+      "tallyLength": 420000
+    }
+  },
+  "previous": {
+    "label": "Earlier basket (rules changed by one key, before holder voting)",
+    "proof": [
+      {
+        "label": "Mint test stand-ins (tBTC, tUSD)",
+        "tx": "bea529197c535c4d7127e8231158e6810c1a156323eb5d06a447f519572c2c9b"
+      },
+      {
+        "label": "Launch the rules in IOG's Settings contract",
+        "tx": "78ed7d338c33c61f085dfaae079e8fc6d98d94eb62653ea5ecec49a6b137ed9e"
+      },
+      {
+        "label": "Create Basko Starter (40/30/30, 1,000 BASKO)",
+        "tx": "a590097987236c0ab0dace1aa07330389cb116d916ba9cdca697918df0e64bba"
+      },
+      {
+        "label": "Join: +100 BASKO, paid in kind",
+        "tx": "e3e856bbc0817a9bede243c5b894ec9d1adec397af7b4ca4f4206b90ede7b91e"
+      },
+      {
+        "label": "Leave: \u221250 BASKO, fair slice of every coin back",
+        "tx": "1ad32f0c1b7da1968edbe6851bab3c68c5bc313bf07d97ff0640907cfa4cd63e"
+      },
+      {
+        "label": "Stake the basket's ADA with a pool",
+        "tx": "7cad64e062df5b7ed21c9a95fef042b732a45bf644bcc9d8b9bab97c00121c70"
+      },
+      {
+        "label": "Rebalancer opens a capped auction",
+        "tx": "7d8c0a3a3efa906c53d69f8e67621ad93d3ae82e792e88c4d27d7f7c168da5aa"
+      },
+      {
+        "label": "Trader fills it, above the last market price",
+        "tx": "8e3cbab25f07b5e173b84dfc753619ddacd3e6ec9f48547ca509718ec807798c"
+      }
+    ]
+  },
+  "vote": {
+    "question": "Cap auctions at 5% of a coin (was 10%)",
+    "yes": "600",
+    "no": "200",
+    "closeTx": "feda725202e14b843ef33f52efe6d1fb18df5a4ca87d7a8de0b75f180ec6933b"
+  }
 }

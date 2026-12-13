@@ -43,6 +43,9 @@ import {
 } from "./node.js";
 import { ATTACKS, type AttackName, runAttack } from "./lab.js";
 import { launchSettings } from "./settings.js";
+import { deployGoverned, type GovernedDeployment, runVote } from "./vote-flow.js";
+import { output } from "@meshsdk/core";
+import { writeFileSync } from "node:fs";
 
 // Basko command line. Every command builds a real transaction, runs the
 // scripts locally (Mesh's evaluator), signs with the MNEMONIC wallet and
@@ -207,6 +210,67 @@ async function create(): Promise<void> {
   console.log(`  basket address: ${basko!.address}`);
 }
 
+/**
+ * Deploy a basket whose rules only a BASKO holder vote can change: Basko
+ * Settings (proposer: the vote governor), the basket, the DAO's frozen
+ * Settings, and the governor's reward account. Replaces basko.json.
+ */
+async function governedSetup(applyDelay: number): Promise<void> {
+  const env = requireEnv();
+  const { wallet, provider } = await createWalletFromEnv(env);
+  const network = await resolveNetwork(env, provider);
+  const address = await wallet.getChangeAddress();
+  const log = (l: string, h: string) => console.log(`${l}\n  tx: ${h}`);
+
+  // Two ada-only coins to use as one-shot seeds.
+  const builder = new TxBuilder({ network, provider });
+  const split = await builder.build(
+    [output({ address, value: { lovelace: 20_000_000n } }), output({ address, value: { lovelace: 20_000_000n } })],
+    { payer: wallet },
+  );
+  await send("Split two seed coins.", split, provider, address);
+
+  const testPolicy = TEST_COIN_POLICY;
+  const rebalancer = deserializeAddress(address).pubKeyHash;
+  const { deployment, txs } = await deployGoverned(
+    { provider, wallet, network, log },
+    {
+      params: defaultParams(rebalancer, testPolicy),
+      applyDelay,
+      deposit: { lovelace: 400_000_000n, [testPolicy + TBTC]: 133_333n, [testPolicy + TUSD]: 120_000_000n },
+      shares: 1_000_000_000n,
+      marks: startMarks(testPolicy),
+      // BASKO has 6 decimals: create 1, vote 1, a winner needs 300 BASKO.
+      thresholds: { create: "1000000", cosign: "1", accept: "0", vote: "1", execute: "300000000" },
+      timings: { draftLength: 300_000, votingLength: 420_000, tallyLength: 420_000 },
+    },
+  );
+  saveDeployment({ ...deployment, testPolicy } as Deployment);
+  writeFileSync("governed-setup.txs.json", `${JSON.stringify(txs, null, 2)}\n`);
+  console.log(`Saved ${DEPLOYMENT_FILE}. Rule changes need a BASKO holder vote, then wait ${applyDelay} ms.`);
+}
+
+/** Run a whole BASKO holder vote that caps auctions at `bps` of a coin. */
+async function vote(bps: bigint): Promise<void> {
+  const env = requireEnv();
+  const deployment = requireDeployment() as Deployment & Partial<GovernedDeployment>;
+  if (!deployment.dao || !deployment.seed) throw new Error("Not a governed basket. Run: governed-setup");
+  const { wallet, provider, settings } = await connect();
+  const network = await resolveNetwork(env, provider);
+  const log = (l: string, h: string) => console.log(`${l}\n  tx: ${h}`);
+  const current = (await settings.read()).params;
+  console.log(`Vote: cap auctions at ${Number(bps) / 100}% of a coin (now ${Number(current.maxTrancheBps) / 100}%).`);
+  const result = await runVote({ provider, wallet, network, log }, deployment as GovernedDeployment, {
+    rules: { ...current, maxTrancheBps: bps },
+    yesShares: 600_000_000n,
+    noShares: 200_000_000n,
+    // Public indexers trail the chain tip; give the proposal time to land.
+    startInMs: 240_000,
+  });
+  writeFileSync("vote.txs.json", `${JSON.stringify(result, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2)}\n`);
+  console.log(`${result.winner} won (${result.tally.join(" / ")}). Auctions now capped at ${Number((await settings.read()).params.maxTrancheBps) / 100}%.`);
+}
+
 const assetArg = (name: string, testPolicy: string): AssetId => {
   switch (name.toLowerCase()) {
     case "ada":
@@ -279,6 +343,10 @@ async function main(): Promise<void> {
     case undefined:
     case "status":
       return status();
+    case "governed-setup":
+      return governedSetup(Number(args[0] ?? 120_000));
+    case "vote":
+      return vote(BigInt(args[0] ?? 500));
     case "setup":
       return setup(Number(args[0] ?? "0"));
     case "create":

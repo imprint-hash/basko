@@ -1,0 +1,21 @@
+{
+  "txs": {
+    "stakeProposer": "4a436bc04d1ec6b47ae03e1726117a770878f8de2b1150fc3ade218ebe039601",
+    "stakeYes": "a5a7e60032425b58e314e78acc7134af598d8b6b4350cb6edfce41a01b9efce0",
+    "stakeNo": "4a93531656a855282cf7923ad8c11b1d4758cfca71c2b2aff3c98802b1b2ec01",
+    "registerOptions": "48511c086dd2e0c4ef615336b862171faba92b0ca7f23299c79b4f296f02b5b0",
+    "propose": "cdc61d3bddf22b29e87e7870f9ef1614b05f91cc22775cf6fdd86abe0a3ae593",
+    "accept": "efc318bdfc322707ab16e380aff6ee7989139a619efa0f07f19132bad99eb022",
+    "voteYes": "e9cbf52f207519096116e618ad00e1eb0c52339d6bd2a3439b0973f7655244fc",
+    "voteNo": "df17c5094e2adcf9031d7325b507e2b20b0de6be0d9a5dba7dde552b4f4023b7",
+    "endVoting": "72a7315bb704397ca4b79fcf66fb0f0499c6e0d27d71a403b184289139063a76",
+    "tally": "901494e18f605ce885cd515b8e08436bc4788e129d76ddfbdacb153df622ef4b",
+    "close": "feda725202e14b843ef33f52efe6d1fb18df5a4ca87d7a8de0b75f180ec6933b",
+    "apply": "4616ef68beff6de3fe9563a5dd84404293109f47e399af5a443fe7410df71308"
+  },
+  "winner": "yes",
+  "tally": [
+    "600000000",
+    "200000000"
+  ]
+}

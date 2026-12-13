@@ -1,15 +1,35 @@
 {
   "settings": {
     "seedUtxo": {
-      "txHash": "bea529197c535c4d7127e8231158e6810c1a156323eb5d06a447f519572c2c9b",
-      "outputIndex": 0
+      "txHash": "d2e441a82c95422686229ce0201e19a2c1ca71752f23f692106467dae3912e18",
+      "outputIndex": 2
     },
     "authKeyHash": "8aa44b92b4302e6fe4323f12b376306d66feb6ea1a5c70c75d483df3",
-    "applyDelay": 120000
+    "applyDelay": 120000,
+    "proposeScript": "cd16f627a3e54c9208b5817479ec8a5881b9fc32d9c019427af164b3"
   },
-  "testPolicy": "d441227553a0f1a965fee7d60a0f724b368dd1bddbc208730fccebcf",
   "seed": {
-    "txHash": "78ed7d338c33c61f085dfaae079e8fc6d98d94eb62653ea5ecec49a6b137ed9e",
+    "txHash": "d2e441a82c95422686229ce0201e19a2c1ca71752f23f692106467dae3912e18",
     "outputIndex": 1
-  }
+  },
+  "dao": {
+    "seedUtxo": {
+      "txHash": "d2e441a82c95422686229ce0201e19a2c1ca71752f23f692106467dae3912e18",
+      "outputIndex": 0
+    },
+    "applyKeyHash": "8aa44b92b4302e6fe4323f12b376306d66feb6ea1a5c70c75d483df3",
+    "thresholds": {
+      "create": "1000000",
+      "cosign": "1",
+      "accept": "0",
+      "vote": "1",
+      "execute": "300000000"
+    },
+    "timings": {
+      "draftLength": 300000,
+      "votingLength": 420000,
+      "tallyLength": 420000
+    }
+  },
+  "testPolicy": "d441227553a0f1a965fee7d60a0f724b368dd1bddbc208730fccebcf"
 }
