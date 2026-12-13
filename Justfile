@@ -33,19 +33,34 @@ test-integration:
     @echo '{{BOLD + CYAN}}▶ devnet · integration test · Yaci DevKit{{NORMAL}}'
     @just -f devnet/Justfile test
 
+# --- Web app (Vite) ---
+build-web:
+    @echo '{{BOLD + CYAN}}▶ web · building · Vite{{NORMAL}}'
+    @just -f web/Justfile build
+
+test-web:
+    @echo '{{BOLD + CYAN}}▶ web · type-checking · Vite{{NORMAL}}'
+    @just -f web/Justfile test
+
+# Run the Basko web app on Preprod at http://localhost:5173 (one command, as the
+# hackathon asks). Long-running: Ctrl-C to stop.
+frontend:
+    @just -f web/Justfile dev
+
 # --- Aggregate tasks ---
-build: build-on-chain build-off-chain
+build: build-on-chain build-off-chain build-web
     @echo '{{BOLD + GREEN}}✓ Build complete{{NORMAL}}'
 
 # Build the blueprint first (consumers read ../blueprint/plutus.json), then run
 # each component's tests in role order. A fullstack `protocol` component is the
 # blueprint producer, so it builds and tests first.
-test: build-on-chain test-on-chain test-off-chain test-integration
+test: build-on-chain test-on-chain test-off-chain test-web test-integration
     @echo '{{BOLD + BLACK + BG_GREEN}}  ✓  All tests passed  {{NORMAL}}'
 
 clean:
     just -f on-chain/Justfile clean
     just -f off-chain/Justfile clean
     just -f devnet/Justfile clean
+    just -f web/Justfile clean
     rm -f blueprint/plutus.json
     @echo '{{BOLD + GREEN}}✓ Clean complete{{NORMAL}}'

@@ -1,5 +1,5 @@
-# Off-chain component (MeshJS + contracts-library, beta) — GiftCard gated by
-# the Settings protocol's pause flag
+# Off-chain component (MeshJS + contracts-library, beta) — Basko transaction
+# builders; the basket's rules live in a contracts-library Settings instance
 # Part of devx-defi
 #
 # @meshsdk/core is pinned exactly in package.json, within the Mesh 2 peer
@@ -30,31 +30,51 @@ test: _install
 dev: _install
     npm run start
 
-# Launch the Settings instance (pause_protocol = false), owned by your wallet's
-# key, and save it to settings.json. Gift cards are bound to it. <delay> is the
-# minimum ms between proposing a change and applying it.
-settings-init delay="0": _install
-    npx tsx src/cli.ts settings-init {{delay}}
+# Basko commands (see ../README.md). Each one builds, signs and submits a real
+# transaction: on the local devnet when ../.env has INDEXER_URL, otherwise on
+# CARDANO_NETWORK through Koios (USE_KOIOS=1) or Blockfrost.
 
-# Pause the protocol: propose pause_protocol = true, then apply it.
-pause: _install
-    npx tsx src/cli.ts pause
+# Test coins + the basket's rules in contracts-library Settings. <delay> = ms a
+# rule change must wait before it applies.
+setup delay="120000": _install
+    npx tsx src/cli.ts setup {{delay}}
 
-# Unpause the protocol: propose pause_protocol = false, then apply it.
-unpause: _install
-    npx tsx src/cli.ts unpause
+# Create "Basko Starter" (40% ADA / 30% tBTC / 30% tUSD, 1,000 BASKO).
+create: _install
+    npx tsx src/cli.ts create
 
-# Create a gift card: mint a token and lock <lovelace> at the script address.
-# Submits to the local devnet if one is running (INDEXER_URL in ../.env), else
-# to Blockfrost (needs BLOCKFROST_PROJECT_ID). Needs MNEMONIC either way — see
-# .env.example.
-create token lovelace: _install
-    npx tsx src/cli.ts create {{token}} {{lovelace}}
+# Join or leave with <units> of BASKO (6 decimals: 1000000 = 1 BASKO).
+join units: _install
+    npx tsx src/cli.ts join {{units}}
 
-# Redeem the gift card produced by the create transaction <txhash>. Fails while
-# the protocol is paused.
-redeem txhash: _install
-    npx tsx src/cli.ts redeem {{txhash}}
+leave units: _install
+    npx tsx src/cli.ts leave {{units}}
+
+# Rebalancer: open a capped Dutch auction selling <amount> units of <asset>.
+auction asset amount: _install
+    npx tsx src/cli.ts auction {{asset}} {{amount}}
+
+# Anyone: fill <amount> units of the open auction at its current price.
+take amount: _install
+    npx tsx src/cli.ts take {{amount}}
+
+# Fold staking rewards back into the basket / delegate its stake to a pool.
+compound: _install
+    npx tsx src/cli.ts compound
+
+delegate pool: _install
+    npx tsx src/cli.ts delegate {{pool}}
+
+# Try every robbery in the lab against the live basket (all must be refused).
+attack name="all": _install
+    npx tsx src/cli.ts attack {{name}}
+
+# Pause / resume joins through Settings (propose, wait the delay, apply).
+pause-joins: _install
+    npx tsx src/cli.ts pause-joins
+
+resume-joins: _install
+    npx tsx src/cli.ts resume-joins
 
 clean:
     @rm -rf node_modules dist

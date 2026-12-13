@@ -469,7 +469,8 @@ export class BaskoContract {
   }
 
   /** Rebalancer: open a capped falling-price auction starting at `now`. */
-  async openAuction(auction: Auction, now: number): Promise<BuiltTx> {
+  /** `ttlMs`: how long the transaction stays valid (a short devnet has a near time horizon). */
+  async openAuction(auction: Auction, now: number, ttlMs = 600_000): Promise<BuiltTx> {
     const s = await this.mustState();
     const params = await this.params();
     return this.builder.build(
@@ -482,7 +483,7 @@ export class BaskoContract {
         this.spendBasket(s.utxo, Redeemer.open(auction)),
         referenceInput({ utxo: await this.settingsUtxo(), label: "settings" }),
         guard.pubKey({ keyHash: params.rebalancer }),
-        validity({ from: now, until: now + 600_000 }),
+        validity({ from: now, until: now + ttlMs }),
       ],
       { payer: this.input.wallet },
     );
@@ -492,7 +493,7 @@ export class BaskoContract {
    * Fill `amount` units of the open auction at the rate for `now` (a slot
    * boundary, e.g. the latest block time): pay the buy asset, get the sell asset.
    */
-  async take(amount: bigint, now: number): Promise<{ built: BuiltTx; paid: bigint }> {
+  async take(amount: bigint, now: number, ttlMs = 600_000): Promise<{ built: BuiltTx; paid: bigint }> {
     const s = await this.mustState();
     const a = s.datum.auction;
     if (!a) throw new Error("No auction is open");
@@ -511,7 +512,7 @@ export class BaskoContract {
           marks: updateMarks(s.datum.marks, a, amount, paid),
         }),
         this.spendBasket(s.utxo, Redeemer.take(amount)),
-        validity({ from: now, until: Math.min(a.endTime, now + 600_000) }),
+        validity({ from: now, until: Math.min(a.endTime, now + ttlMs) }),
       ],
       { payer: this.input.wallet },
     );
@@ -585,3 +586,24 @@ export const TEST_COIN_POLICY = resolveScriptHash(TEST_COIN_SCRIPT);
 export function mintTestCoinsParts(tbtcUnits: bigint, tusdUnits: bigint) {
   return [mint.native({ script: TEST_COIN_SCRIPT, assets: { [TBTC]: tbtcUnits, [TUSD]: tusdUnits } })];
 }
+
+/** Starting marks: ADA $0.40, BTC $90,000, USD $1 (lovelace per unit). */
+export const starterMarks = (testPolicy: string): Mark[] => [
+  { asset: { policy: testPolicy, name: TBTC }, lovelace: 2250n, units: 1n },
+  { asset: { policy: testPolicy, name: TUSD }, lovelace: 5n, units: 2n },
+];
+
+/** "Basko Starter" rules: 40/30/30, auctions of at most 10% at most 10% under the last price. */
+export const defaultBasketParams = (rebalancer: string, testPolicy: string): BasketParams => ({
+  joinPaused: false,
+  rebalancer,
+  maxTrancheBps: 1000n,
+  maxStepBps: 1000n,
+  cooldownMs: 60_000n,
+  minDurationMs: 120_000n,
+  target: [
+    { asset: LOVELACE, bps: 4000n },
+    { asset: { policy: testPolicy, name: TBTC }, bps: 3000n },
+    { asset: { policy: testPolicy, name: TUSD }, bps: 3000n },
+  ],
+});

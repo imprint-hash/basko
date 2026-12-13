@@ -16,6 +16,8 @@ import {
   LOVELACE,
   markOf,
   mintTestCoinsParts,
+  starterMarks,
+  defaultBasketParams,
   TBTC,
   TEST_COIN_POLICY,
   TUSD,
@@ -56,25 +58,8 @@ import { launchSettings } from "./settings.js";
 //   npx tsx src/cli.ts pause-joins | resume-joins       # Settings propose + apply
 
 
-/** Starting marks: ADA $0.40, BTC $90,000, USD $1 (lovelace per unit). */
-const startMarks = (testPolicy: string): Mark[] => [
-  { asset: { policy: testPolicy, name: TBTC }, lovelace: 2250n, units: 1n },
-  { asset: { policy: testPolicy, name: TUSD }, lovelace: 5n, units: 2n },
-];
-
-const defaultParams = (rebalancer: string, testPolicy: string): BasketParams => ({
-  joinPaused: false,
-  rebalancer,
-  maxTrancheBps: 1000n,
-  maxStepBps: 1000n,
-  cooldownMs: 60_000n,
-  minDurationMs: 120_000n,
-  target: [
-    { asset: LOVELACE, bps: 4000n },
-    { asset: { policy: testPolicy, name: TBTC }, bps: 3000n },
-    { asset: { policy: testPolicy, name: TUSD }, bps: 3000n },
-  ],
-});
+const startMarks = starterMarks;
+const defaultParams = defaultBasketParams;
 
 type Deployment = BaskoDeployment & { testPolicy?: string };
 

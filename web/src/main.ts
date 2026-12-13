@@ -109,21 +109,64 @@ async function refreshBasket() {
 function renderRules() {
   if (!rules) return;
   const p = rules.params;
-  const items = [
-    ["Joins", p.joinPaused ? "Paused" : "Open"],
-    ["Target mix", p.target.map((t) => `${coin(t.asset.policy + t.asset.name || "lovelace").name} ${pct(t.bps)}`).join(" · ")],
-    ["Largest auction", `${pct(p.maxTrancheBps)} of a coin`],
-    ["Lowest auction price", `${pct(p.maxStepBps)} under last price`],
-    ["Time between auctions", `${Number(p.cooldownMs) / 1000}s`],
-    ["Rebalancer key", short(p.rebalancer)],
-  ];
-  if (rules.pending) {
-    const when = new Date(rules.pending.applyAfter).toLocaleString();
-    items.push(["Pending change", `applies after ${when}`]);
-  }
-  $("rules").innerHTML = items.map(([k, v]) => `<li><span>${k}</span><b>${esc(v!)}</b></li>`).join("");
-  const d = dep.settings.applyDelay;
-  $("delay").textContent = d >= 3_600_000 ? `${d / 3_600_000} h` : `${d / 60_000} min`;
+  const step = Number(p.maxStepBps) / 100;
+  const tranche = Number(p.maxTrancheBps) / 100;
+  const delayMs = dep.settings.applyDelay;
+  const delay = delayMs >= 3_600_000 ? `${delayMs / 3_600_000} h` : `${delayMs / 60_000} min`;
+
+  // 1. Joins / leaves
+  const joins = `<div class="chips">
+      <span class="chip ${p.joinPaused ? "off" : "on"}"><i></i>Joins ${p.joinPaused ? "paused" : "open"}</span>
+      <span class="chip on"><i></i>Leaving always open</span></div>`;
+
+  // 2. Target vs now
+  const nav = basket ? navLovelace(basket.holdings, basket.datum.marks) : 0n;
+  const bullets = p.target
+    .map((t) => {
+      const unit = t.asset.policy + t.asset.name || "lovelace";
+      const c = coin(unit);
+      const q = basket?.holdings.get(unit) ?? 0n;
+      const now = nav > 0n ? Number((valueOf(unit, q) * 10000n) / nav) / 100 : 0;
+      const target = Number(t.bps) / 100;
+      return `<div class="bullet"><span>${c.name}</span>
+        <div class="track" role="img" aria-label="${c.name}: ${now.toFixed(1)}% now, target ${target}%">
+          <span class="fill" style="width:${Math.min(now, 100)}%;background:${c.color}"></span>
+          <span class="tick" style="left:calc(${target}% - 1px)"></span></div>
+        <span class="v">${now.toFixed(1)} / ${target}%</span></div>`;
+    })
+    .join("");
+
+  // 3. Auction guardrails: a price scale from −(2×step)% to +step%, floor at −step%.
+  const lo = -2 * step;
+  const hi = step;
+  const at = (x: number) => `${((x - lo) / (hi - lo)) * 100}%`;
+  const scale = `<div class="scale" role="img" aria-label="Auction prices may not go more than ${step}% under the last real trade">
+      <span class="band no" style="width:${at(-step)}"></span><span class="band ok" style="left:${at(-step)}"></span>
+      <span class="pin" style="left:${at(-step)}"></span><span class="pin" style="left:${at(0)}"></span>
+      <span class="lbl l" style="left:0">blocked</span>
+      <span class="lbl" style="left:${at(-step)}">floor −${step}%</span>
+      <span class="lbl" style="left:${at(0)}">last trade</span></div>`;
+  const cells = Array.from({ length: 10 }, (_, i) => `<span class="${i < Math.round(tranche / 10) ? "f" : ""}"></span>`).join("");
+
+  // 4. How a rule change happens
+  const pend = rules.pending;
+  const left = pend ? Math.max(0, pend.applyAfter - Date.now()) : 0;
+  const flow = `<div class="flow" aria-label="Rule change: propose, wait ${delay}, apply">
+      <div class="step ${pend && left > 0 ? "" : ""}"><b>Propose</b><span>in public, on chain</span></div><span class="arrow" aria-hidden="true">→</span>
+      <div class="step wait ${pend && left > 0 ? "now" : ""}"><b>Wait ${delay}</b><span>${pend && left > 0 ? `${Math.ceil(left / 1000)}s left` : "everyone sees it"}</span></div><span class="arrow" aria-hidden="true">→</span>
+      <div class="step ${pend && left === 0 ? "now" : ""}"><b>Apply</b><span>only after the wait</span></div></div>
+    <div class="exit">↳ At any step, holders who disagree can leave with their full share.</div>`;
+
+  $("rules-viz").innerHTML = `
+    <div>${joins}</div>
+    <div><h4>Target mix vs now</h4><div class="bullets">${bullets}</div><p class="sub">The line marks the target. Auctions nudge the basket back toward it.</p></div>
+    <div><h4>Auction limits</h4>${scale}
+      <div class="facts">
+        <div class="fact"><b>${tranche}%</b><span>most of one coin sold per auction</span><div class="mini" aria-hidden="true">${cells}</div></div>
+        <div class="fact"><b>${Number(p.cooldownMs) / 1000}s</b><span>pause between auctions</span></div>
+      </div></div>
+    <div><h4>Changing a rule</h4>${flow}</div>
+    <p class="key">Rebalancer key ${short(p.rebalancer)} · the only key that may open auctions</p>`;
 }
 
 // ---------------------------------------------------------------- join / leave
