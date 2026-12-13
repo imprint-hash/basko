@@ -100,6 +100,7 @@ The full deployment is in [`off-chain/basko.json`](off-chain/basko.json) and [`w
 Needs Node 22+, [`just`](https://just.systems), [Aiken](https://aiken-lang.org) v1.1.24 and, for the devnet test, [Yaci DevKit](https://devkit.yaci.xyz) (`npm install -g @bloxbean/yaci-devkit`).
 
 ```bash
+cp .env.example .env   # network settings (Preprod); `just dev` fills in devnet endpoints
 just build      # Aiken blueprint, then the MeshJS library
 just test       # Aiken tests, off-chain unit tests, then a throwaway Yaci devnet
                 # running the whole Basko lifecycle and a whole holder vote end to end

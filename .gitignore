@@ -28,3 +28,6 @@ on-chain/plutus.json
 devnet/.yaci-devnet.log
 devnet/yaci-cli.history
 blueprint/plutus.json
+
+# Local copy of .env.example (CARDANO_NETWORK + devnet endpoints written by `just dev`)
+.env
